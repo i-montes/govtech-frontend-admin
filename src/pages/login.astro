@@ -1,0 +1,10 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { LoginForm } from '@/features/auth/components/login-form';
+---
+
+<BaseLayout title="Iniciar sesión">
+	<div class="flex min-h-screen items-center justify-center p-6">
+		<LoginForm client:load />
+	</div>
+</BaseLayout>
