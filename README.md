@@ -45,6 +45,23 @@ Los componentes se pueden usar directamente en archivos `.astro`. Los que necesi
 
 ## Despliegue en Cloudflare
 
+### Despliegue automático (Workers Builds)
+
+El repo está conectado al Worker: **cada push a `master` despliega producción**. Cloudflare ejecuta:
+
+1. Build: `pnpm astro check` (si hay errores de tipos, no despliega)
+2. Deploy: `npx cf deploy`
+
+Variables de build, configuradas en Cloudflare (Worker → Settings → Builds):
+
+| Variable         | Valor actual                         |
+| :--------------- | :----------------------------------- |
+| `PUBLIC_API_URL` | `https://api.example.com` (placeholder: cambiar por la URL real del backend) |
+
+Para ver el estado de los builds: `npx cf builds list 707798b5331a475f9e48e37a1ebba4a3` o en el dashboard de Cloudflare.
+
+### Despliegue manual
+
 La configuración del Worker (nombre, fecha de compatibilidad, bindings) está en `cloudflare.config.ts`. Desde `@astrojs/cloudflare` v15 el adaptador **no lee** `wrangler.jsonc` / `wrangler.toml`, y se despliega con el CLI `cf`, no con `wrangler`.
 
 ```sh

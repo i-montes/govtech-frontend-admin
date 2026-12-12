@@ -158,6 +158,7 @@ Antes de dar una tarea por terminada: `pnpm astro check` y `pnpm build` sin erro
 
 - Commits en español, en imperativo y descriptivos. Un cambio lógico por commit.
 - Commit, push y deploy **solo cuando el usuario lo pide**.
+- **Un push a `master` despliega producción automáticamente** (Workers Builds: `pnpm astro check` + `npx cf deploy`). Trátalo como un deploy: verifica antes y no hagas push a `master` sin aprobación explícita.
 - El autor es solo el usuario: nada de `Co-Authored-By`, "Generated with…" ni similares.
 
 ## 12. Prohibido
