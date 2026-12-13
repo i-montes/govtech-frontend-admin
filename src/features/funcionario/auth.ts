@@ -1,15 +1,23 @@
-import { demoCodes, demoDocuments, workday } from '@/mocks/workday';
+import { ApiError, apiFetch } from '@/lib/api/client';
+import { env } from '@/lib/env';
 import { maskPhone } from '@/lib/mask';
-import type { LoginInput } from './schemas';
+import { demoCodes, demoDocuments, workday } from '@/mocks/workday';
+import {
+	operatorCodeResponseSchema,
+	operatorInvalidCodeSchema,
+	operatorVerifyResponseSchema,
+	type LoginInput,
+} from './schemas';
 
 /*
  * Inicio de sesión del operador, con la forma de la API del backend
  * (docs/api.md, "App del operador"): POST /operador/sesion/codigo y
  * POST /operador/sesion/verificar, con token `vso_…`. No usa Better Auth.
  *
- * Hoy responde `mockAuth`, que imita al servidor (intentos, vencimiento, límite
- * por minuto, celular pendiente de aprobación). En la Fase 5 se reemplaza por una
- * implementación sobre apiFetch; las pantallas solo conocen esta interfaz.
+ * Hay dos implementaciones con la misma interfaz: `httpOfficerAuth` llama al
+ * backend con apiFetch y `createMockAuth` imita al servidor en el navegador
+ * (intentos, vencimiento, límite por minuto, celular pendiente de aprobación).
+ * `PUBLIC_OPERADOR_AUTH` elige cuál; las pantallas solo conocen esta interfaz.
  */
 
 /** Intentos por código (`intentos_max`). Con 0 restantes el código muere y se vuelve a F01. */
@@ -85,6 +93,8 @@ const DEVICE_PATTERN = /^[A-Za-z0-9_-]{22,64}$/;
  * cambie entre visitas.
  */
 export function getDeviceId(): string {
+	// Demo: el dispositivo de prueba ya aprobado en el backend, para no quedar en F03.
+	if (env.PUBLIC_DEMO_DEVICE_ID) return env.PUBLIC_DEMO_DEVICE_ID;
 	const saved = localStorage.getItem(DEVICE_KEY);
 	if (saved && DEVICE_PATTERN.test(saved)) return saved;
 	const id = crypto.randomUUID();
@@ -166,4 +176,80 @@ export function createMockAuth(): OfficerAuth {
 	};
 }
 
-export const officerAuth: OfficerAuth = createMockAuth();
+/* ---------- Backend real ---------- */
+
+/** `limite_sesion` es por minuto: ApiError no expone el header Retry-After. */
+const RATE_RETRY_SECONDS = 60;
+
+function rateLimitedOr(error: unknown): RateLimited {
+	if (error instanceof ApiError && error.status === 429) return { status: 'rate-limited', retryAfterSeconds: RATE_RETRY_SECONDS };
+	throw error;
+}
+
+export const httpOfficerAuth: OfficerAuth = {
+	async requestCode(input) {
+		try {
+			const data = await apiFetch('/operador/sesion/codigo', {
+				method: 'POST',
+				credentials: 'omit',
+				body: { tipo_documento: input.documentType, numero: input.documentNumber, fecha_expedicion: input.issueDate },
+				schema: operatorCodeResponseSchema,
+			});
+			return {
+				status: 'sent',
+				requestId: data.solicitud,
+				maskedPhone: data.celular,
+				channel: data.canal,
+				expiresAt: Date.parse(data.expira_en),
+				maxAttempts: data.intentos_max,
+			};
+		} catch (error) {
+			return rateLimitedOr(error);
+		}
+	},
+
+	async verifyCode({ requestId, code, deviceId }) {
+		try {
+			const data = await apiFetch('/operador/sesion/verificar', {
+				method: 'POST',
+				credentials: 'omit',
+				body: { solicitud: requestId, codigo: code, dispositivo: deviceId },
+				schema: operatorVerifyResponseSchema,
+			});
+			if ('estado' in data) return { status: 'pending-approval' };
+			return {
+				status: 'ok',
+				session: {
+					token: data.token,
+					expiresAt: Date.parse(data.expira_en),
+					user: { name: data.usuario.nombre, entity: data.usuario.entidad },
+					workdayId: data.jornada?.id ?? null,
+				},
+			};
+		} catch (error) {
+			if (error instanceof ApiError && error.status === 401) {
+				const body = operatorInvalidCodeSchema.safeParse(error.body);
+				return { status: 'invalid', attemptsLeft: body.success ? body.data.intentos_restantes : 0 };
+			}
+			return rateLimitedOr(error);
+		}
+	},
+
+	async closeSession() {
+		const session = getSession();
+		setSession(null);
+		if (!session) return;
+		try {
+			await apiFetch('/operador/sesion/cerrar', {
+				method: 'POST',
+				credentials: 'omit',
+				headers: { Authorization: `Bearer ${session.token}` },
+			});
+		} catch (error) {
+			// Una sesión que ya no vale ya está cerrada en el servidor.
+			if (!(error instanceof ApiError && error.isUnauthorized)) throw error;
+		}
+	},
+};
+
+export const officerAuth: OfficerAuth = env.PUBLIC_OPERADOR_AUTH === 'api' ? httpOfficerAuth : createMockAuth();

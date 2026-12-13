@@ -210,3 +210,26 @@ export interface CompatibilityTable {
 	version: number;
 	rules: CompatibilityRule[];
 }
+
+/* ---------- Respuestas de /operador/sesion (docs/api.md, "App del operador") ---------- */
+
+export const operatorCodeResponseSchema = z.object({
+	solicitud: z.string(),
+	celular: z.string(),
+	canal: z.enum(['whatsapp', 'sms']),
+	expira_en: z.string(),
+	intentos_max: z.number(),
+});
+
+/** 200 con sesión, o 202 `pendiente_aprobacion` si el dispositivo aún no está aprobado. */
+export const operatorVerifyResponseSchema = z.union([
+	z.object({
+		token: z.string(),
+		expira_en: z.string(),
+		usuario: z.object({ nombre: z.string(), entidad: z.string() }),
+		jornada: z.object({ id: z.string() }).nullable(),
+	}),
+	z.object({ estado: z.literal('pendiente_aprobacion') }),
+]);
+
+export const operatorInvalidCodeSchema = z.object({ intentos_restantes: z.number() });

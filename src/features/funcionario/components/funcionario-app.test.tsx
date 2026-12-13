@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
 import { demoDocuments } from '@/mocks/workday';
+import { operatorHandlers, type OperatorBackend } from '@/test/operator-handlers';
+import { API_URL, server } from '@/test/server';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -9,8 +12,12 @@ type User = ReturnType<typeof userEvent.setup>;
 // cada prueba importa módulos nuevos para no compartir ese estado (AGENTS.md §9).
 let useFuncionarioStore: typeof import('../store').useFuncionarioStore;
 let FuncionarioApp: typeof import('./funcionario-app').FuncionarioApp;
+/** Lo que recibió el backend simulado de /operador/sesion en la prueba. */
+let backend: OperatorBackend;
 
 beforeEach(async () => {
+	backend = { requests: [] };
+	server.use(...operatorHandlers(backend));
 	vi.resetModules();
 	({ useFuncionarioStore } = await import('../store'));
 	({ FuncionarioApp } = await import('./funcionario-app'));
@@ -164,6 +171,55 @@ describe('inicio de sesión del funcionario', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Pedir otro código' }));
 		expect(await screen.findByRole('heading', { name: 'Ingresa el código' })).toBeInTheDocument();
+	});
+
+	test('envía al backend el documento, la fecha y el id del dispositivo', async () => {
+		const user = userEvent.setup();
+		await openAt('#F01');
+		await fillLogin(user);
+		await screen.findByRole('heading', { name: 'Ingresa el código' });
+		await enterCode(user, '1234');
+		await screen.findByLabelText('PIN de 4 dígitos');
+
+		const [codigo, verificar] = backend.requests;
+		expect(codigo).toMatchObject({
+			path: 'codigo',
+			body: { tipo_documento: 'CC', numero: '52880921', fecha_expedicion: '2011-07-20' },
+		});
+		expect(verificar?.path).toBe('verificar');
+		const sentDevice = (verificar?.body as { dispositivo: string }).dispositivo;
+		expect(sentDevice).toMatch(/^[A-Za-z0-9_-]{22,64}$/);
+		// El mismo id en cada visita: el equipo aprueba ese dispositivo.
+		const { getDeviceId } = await import('../auth');
+		expect(getDeviceId()).toBe(sentDevice);
+	});
+
+	test('sin conexión al pedir el código avisa en F01 y conserva los datos', async () => {
+		server.use(http.post(`${API_URL}/operador/sesion/codigo`, () => HttpResponse.error()));
+		const user = userEvent.setup();
+		await openAt('#F01');
+		await fillLogin(user);
+
+		expect(await screen.findByText('No pudimos pedir el código. Revisa la señal e intenta de nuevo.')).toBeInTheDocument();
+		expect(window.location.hash).toBe('#F01');
+		expect(screen.getByLabelText('Número de documento')).toHaveValue('52880921');
+		expect(screen.getByRole('button', { name: 'Enviar código' })).toBeEnabled();
+	});
+
+	test('sin conexión al verificar avisa y deja reintentar sin gastar intentos', async () => {
+		const user = userEvent.setup();
+		await openAt('#F01');
+		await fillLogin(user);
+		await screen.findByRole('heading', { name: 'Ingresa el código' });
+
+		server.use(http.post(`${API_URL}/operador/sesion/verificar`, () => HttpResponse.error(), { once: true }));
+		await enterCode(user, '1234');
+		expect(await screen.findByText('No pudimos verificar el código. Revisa la señal e intenta de nuevo.')).toBeInTheDocument();
+		expect(screen.queryByText('Datos incorrectos')).not.toBeInTheDocument();
+		expect(useFuncionarioStore.getState().attemptsLeft).toBe(3);
+
+		await user.click(screen.getByRole('button', { name: 'Verificar' }));
+		expect(await screen.findByLabelText('PIN de 4 dígitos')).toBeInTheDocument();
 	});
 
 	test('sin sesión no deja ver pantallas internas', async () => {
@@ -593,6 +649,8 @@ describe('sin señal, pendientes y fin de jornada', () => {
 		expect(window.location.hash).toBe('#F01');
 		expect(useFuncionarioStore.getState()).toMatchObject({ authenticated: false, pending: [], pin: null, sessionStarted: false });
 		expect(getSession()).toBeNull();
+		// El backend revoca el token de la sesión.
+		expect(backend.requests.find((r) => r.path === 'cerrar')?.authorization).toBe('Bearer vso_demo');
 
 		// Entrar otra vez descarga la jornada de nuevo.
 		await fillLogin(user);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/veridia/button';
+import { Callout } from '@/components/veridia/callout';
 import { CodeInput } from '@/components/veridia/code-input';
 import { StatusCard } from '@/components/veridia/status-card';
 import { Timer } from '@/components/veridia/timer';
@@ -25,6 +26,7 @@ export function LoginCodeScreen() {
 
 	const [code, setCode] = useState('');
 	const [verifying, setVerifying] = useState(false);
+	const [failed, setFailed] = useState(false);
 	const secondsLeft = useCountdown(request?.expiresAt ?? 0);
 
 	const maxAttempts = request?.maxAttempts ?? 3;
@@ -34,7 +36,16 @@ export function LoginCodeScreen() {
 	async function verify() {
 		if (!request || code.length < 4) return;
 		setVerifying(true);
-		const result = await officerAuth.verifyCode({ requestId: request.requestId, code, deviceId: getDeviceId() });
+		setFailed(false);
+		let result: Awaited<ReturnType<typeof officerAuth.verifyCode>>;
+		try {
+			result = await officerAuth.verifyCode({ requestId: request.requestId, code, deviceId: getDeviceId() });
+		} catch {
+			// Sin conexión: el código sigue vivo, se puede reintentar sin gastar un intento.
+			setVerifying(false);
+			setFailed(true);
+			return;
+		}
 		setVerifying(false);
 		setCode('');
 
@@ -84,6 +95,10 @@ export function LoginCodeScreen() {
 						<InfoCard title={`Lo enviamos al celular ${request.maskedPhone}`}>{channelLabel[request.channel]}</InfoCard>
 					)}
 				</>
+			)}
+
+			{failed && (
+				<Callout variant="info">No pudimos verificar el código. Revisa la señal e intenta de nuevo.</Callout>
 			)}
 
 			<CodeInput label="Código de 4 dígitos" value={code} onChange={setCode} autoFocus />

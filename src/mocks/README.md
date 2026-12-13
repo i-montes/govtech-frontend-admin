@@ -4,7 +4,9 @@ Estos datos reemplazan los recuadros "Prototipo" del diseño. Solo se usan hasta
 
 ## Inicio de sesión del funcionario
 
-Imita la API del backend (`docs/api.md`, "App del operador"). Cualquier documento válido y cualquier fecha de expedición pasada sirven:
+Con `PUBLIC_OPERADOR_AUTH=api` (por defecto) el ingreso usa el backend real, con su operador de prueba: cédula `1000000001`, expedida el `2010-05-14`, código `1234`. Para que entre sin esperar aprobación, `PUBLIC_DEMO_DEVICE_ID` debe ser `demo-dispositivo-00000000000001`, el dispositivo de prueba ya aprobado para ese operador.
+
+Con `PUBLIC_OPERADOR_AUTH=demo`, el ingreso se imita en el navegador con la forma de la API (`docs/api.md`, "App del operador"). Ahí cualquier documento válido y cualquier fecha de expedición pasada sirven:
 
 - Cédula: solo números, de 3 a 20 dígitos.
 - PPT y pasaporte: de 3 a 20 letras o números.
