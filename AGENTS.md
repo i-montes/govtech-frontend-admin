@@ -177,6 +177,7 @@ Reglas de ubicación:
 ## 10. Entorno y configuración
 
 - Variables públicas: prefijo `PUBLIC_`, en `.env` (no se versiona) y documentadas en `.env.example`. Se validan en `lib/env.ts`; al agregar una, actualiza los tres archivos y `src/env.d.ts`.
+- Los valores públicos de producción van en `.env.production`, que **sí se versiona** porque solo lleva variables `PUBLIC_` (no secretas). Astro lo lee al compilar para producción; una variable definida en Cloudflare manda sobre él. Al agregar una variable pública, agrégala también ahí si producción la necesita.
 - Las variables `PUBLIC_` terminan en el bundle del navegador: **nunca pongas secretos ahí**.
 - Secretos del Worker en Cloudflare (`cf`) o `.dev.vars` local (no se versiona). Bindings en `cloudflare.config.ts`.
 - Nunca commitees `.env`, `.dev.vars`, tokens ni credenciales.
