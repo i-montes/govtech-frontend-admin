@@ -14,15 +14,17 @@ interface SidebarProps {
 	items: ReadonlyArray<SidebarItem>;
 	/** `href` de la sección actual. */
 	current: string;
+	/** Al final de la tarjeta (cerrar sesión). */
+	footer?: ReactNode;
 	className?: string;
 }
 
 /** Navegación del panel: tarjeta blanca flotante, el activo es una pill oscura. */
-export function Sidebar({ org, items, current, className }: SidebarProps) {
+export function Sidebar({ org, items, current, footer, className }: SidebarProps) {
 	return (
 		<nav
 			aria-label="Panel"
-			className={cn('m-4 flex w-sidebar shrink-0 flex-col gap-1 self-start rounded-lg bg-surface px-3 py-5 shadow-soft', className)}
+			className={cn('sticky top-4 m-4 flex h-[calc(100dvh-2rem)] w-sidebar shrink-0 flex-col gap-1 self-start rounded-lg bg-surface px-3 py-5 shadow-soft', className)}
 		>
 			<div className="flex flex-col gap-2 px-3 pt-1 pb-5">
 				<img src="/brand/veridia-principal.svg" alt="Veridia" className="h-7.5 w-auto self-start" />
@@ -45,6 +47,7 @@ export function Sidebar({ org, items, current, className }: SidebarProps) {
 					</a>
 				);
 			})}
+			{footer && <div className="mt-auto border-t border-border px-1 pt-4">{footer}</div>}
 		</nav>
 	);
 }

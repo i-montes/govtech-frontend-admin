@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { PaymentsPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Pagos a billetera">
+	<PaymentsPage client:only="react" />
+</BaseLayout>

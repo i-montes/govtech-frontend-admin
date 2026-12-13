@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { LoginScreen } from '@/features/panel/components/login-screen';
+---
+
+<BaseLayout title="Ingreso al panel">
+	<LoginScreen client:only="react" />
+</BaseLayout>
