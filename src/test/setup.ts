@@ -18,6 +18,12 @@ server.events.on('request:unhandled', ({ request }) => {
 document.elementFromPoint ??= () => null;
 // jsdom tampoco implementa scrollTo (la app sube al inicio al cambiar de pantalla).
 window.scrollTo = () => {};
+// jsdom no implementa ResizeObserver; Radix lo usa para medir controles como la casilla de verificación.
+globalThis.ResizeObserver ??= class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+};
 
 afterEach(() => {
 	server.resetHandlers();

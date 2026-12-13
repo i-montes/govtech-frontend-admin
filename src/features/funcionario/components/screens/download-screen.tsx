@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 
 import { Button } from '@/components/veridia/button';
 import { cn } from '@/lib/utils';
-import { getCompatibilityVersion, getTodaySupport, getWorkday } from '../../data';
+import { getTodaySupport, getWorkday } from '../../data';
 import { useFuncionarioStore } from '../../store';
 import { InfoCard } from '../info-card';
 import { ScreenFrame } from '../screen-frame';
@@ -18,12 +18,12 @@ const progressWidth = ['w-0', 'w-1/3', 'w-2/3', 'w-full'] as const;
 export function DownloadScreen() {
 	const startWorkday = useFuncionarioStore((s) => s.startWorkday);
 	const navigate = useFuncionarioStore((s) => s.navigate);
-	const { point, quantityPerPerson } = getWorkday();
+	const { point, quantityPerPerson, compatibilityVersion, deliveriesToday, yellowUsed } = getWorkday();
 	const support = getTodaySupport();
 
 	const steps = [
 		'Lista del punto descargada y cifrada',
-		`Tabla de compatibilidad · versión ${getCompatibilityVersion()}`,
+		`Tabla de compatibilidad · versión ${compatibilityVersion}`,
 		'Punto y apoyo asignados por el admin',
 	];
 	const [done, setDone] = useState(0);
@@ -36,7 +36,7 @@ export function DownloadScreen() {
 	}, [done, finished]);
 
 	function start() {
-		startWorkday();
+		startWorkday({ deliveriesToday, yellowUsed });
 		navigate('F06', { replace: true });
 	}
 

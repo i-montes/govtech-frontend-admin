@@ -77,41 +77,112 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export const searchSchema = withDocumentRule(z.object(documentFields));
 export type SearchInput = z.infer<typeof searchSchema>;
 
-/** Apoyo que reparte una entidad o un privado (Mercado, Kit de trabajo…). */
-export const supportSchema = z.object({
-	id: z.string(),
-	name: z.string(),
-	provider: z.string(),
+/** F12 · Prerregistro de quien no está en ninguna lista. */
+export const preregistrationSchema = z.object({
+	consent: z.boolean().refine((value) => value, 'Necesitamos su autorización para guardar los datos'),
+	phone: z
+		.string()
+		.transform((value) => value.replace(/\s/g, ''))
+		.pipe(z.string().regex(/^3\d{9}$/, 'Celular de 10 dígitos que empieza por 3')),
+	zone: z.string().min(1, 'Elige la comuna o zona'),
+	code: z.string().regex(/^\d{4}$/, 'Escribe el código de 4 dígitos'),
 });
-export type Support = z.infer<typeof supportSchema>;
+export type PreregistrationInput = z.input<typeof preregistrationSchema>;
+export type Preregistration = z.output<typeof preregistrationSchema>;
 
-export const receivedSupportSchema = z.object({
-	supportId: z.string(),
-	/** Fecha corta tal como se muestra: "5 dic". */
-	date: z.string(),
+/* ---------- Respuestas de la API del operador (docs/api.md) ---------- */
+
+/*
+ * Supuestos marcados con "Pendiente backend": la documentación no da esos campos.
+ * Están aislados aquí y en data.ts para ajustarlos cuando el backend responda.
+ */
+
+/** GET /operador/jornada */
+export const workdayResponseSchema = z.object({
+	jornada: z.object({
+		id: z.string(),
+		fecha: z.string(),
+		hora_inicio: z.string(),
+		hora_fin: z.string(),
+		estado: z.string(),
+	}),
+	punto: z.object({ nombre: z.string(), entidad: z.string(), municipio: z.string() }),
+	apoyo: z.object({
+		// Pendiente backend: la doc no trae el id del apoyo, y hace falta para cruzarlo con las reglas.
+		id: z.string(),
+		nombre: z.string(),
+		cantidad_por_persona: z.number(),
+		unidad: z.string(),
+	}),
+	tope_amarillos: z.number(),
+	amarillos_usados: z.number(),
+	entregas_hoy: z.number(),
+	compatibilidad_version: z.number(),
 });
-export type ReceivedSupport = z.infer<typeof receivedSupportSchema>;
+export type WorkdayResponse = z.infer<typeof workdayResponseSchema>;
 
-export const personSchema = z.object({
-	documentType: documentTypeSchema,
-	documentNumber: z.string(),
-	fullName: z.string(),
-	phone: z.string(),
-	received: z.array(receivedSupportSchema),
-	/** Temis no está segura de la identidad (nombre y celular parecidos a otro registro). */
-	identityDoubt: z.boolean().default(false),
-});
-export type Person = z.infer<typeof personSchema>;
-
-/** Tabla de compatibilidad versionada: qué apoyos se pueden recibir juntos. */
-export const compatibilityTableSchema = z.object({
-	version: z.number(),
-	rules: z.array(
+/** GET /operador/jornada/lista: solo datos enmascarados. */
+export const workdayListResponseSchema = z.object({
+	jornada_id: z.string(),
+	clave_lista: z.string(),
+	version_compatibilidad: z.number(),
+	entradas: z.array(
 		z.object({
-			a: z.string(),
-			b: z.string(),
-			compatible: z.boolean(),
+			clave: z.string(),
+			nombre_enmascarado: z.string(),
+			documento_enmascarado: z.string(),
+			// Pendiente backend: la doc no da la forma del historial ni la duda de identidad.
+			historial: z.array(z.object({ apoyo_id: z.string(), entidad: z.string(), fecha: z.iso.date() })),
+			duda_identidad: z.boolean().default(false),
 		}),
 	),
 });
-export type CompatibilityTable = z.infer<typeof compatibilityTableSchema>;
+export type WorkdayListResponse = z.infer<typeof workdayListResponseSchema>;
+
+/** GET /operador/compatibilidad: reglas con dirección (ya recibió → va a recibir). */
+export const compatibilityResponseSchema = z.object({
+	version: z.number(),
+	huella: z.string(),
+	apoyos: z.array(z.object({ id: z.string(), nombre: z.string() })),
+	// Pendiente backend: valores de `resultado`. Sin regla para un par, el semáforo da amarillo.
+	reglas: z.array(
+		z.object({ ya_recibio: z.string(), va_a_recibir: z.string(), resultado: z.enum(['compatible', 'incompatible']) }),
+	),
+});
+export type CompatibilityResponse = z.infer<typeof compatibilityResponseSchema>;
+
+/* ---------- Tipos internos de la app ---------- */
+
+export interface Support {
+	id: string;
+	name: string;
+	provider: string;
+}
+
+export interface ReceivedSupport {
+	supportId: string;
+	supportName: string;
+	provider: string;
+	/** Fecha corta tal como se muestra: "5 dic". */
+	date: string;
+}
+
+/** Una persona de la lista del punto, tal como queda en el celular (enmascarada). */
+export interface ListEntry {
+	key: string;
+	maskedName: string;
+	maskedDocument: string;
+	received: ReceivedSupport[];
+	identityDoubt: boolean;
+}
+
+export interface CompatibilityRule {
+	received: string;
+	delivering: string;
+	compatible: boolean;
+}
+
+export interface CompatibilityTable {
+	version: number;
+	rules: CompatibilityRule[];
+}

@@ -18,6 +18,11 @@ export interface PendingDelivery {
 	state: PendingState;
 }
 
+/** Documento consultado en F07 y su clave en la lista (`null`: no está, sin historial). */
+export interface Lookup extends SearchInput {
+	entryKey: string | null;
+}
+
 export interface Receipt {
 	code: string;
 	time: string;
@@ -60,7 +65,7 @@ export interface FuncionarioState {
 	pinAttempts: number;
 	sessionStarted: boolean;
 
-	lookup: SearchInput | null;
+	lookup: Lookup | null;
 	yellow: YellowDecision;
 	merchantAttempts: number;
 	merchantLockedUntil: number;
@@ -86,9 +91,10 @@ export interface FuncionarioState {
 	resetPinAttempts: () => void;
 	lock: () => void;
 	unlock: () => void;
-	startWorkday: () => void;
+	/** Abre la jornada con los contadores que trae el servidor (entregas y amarillos de hoy). */
+	startWorkday: (counts: { deliveriesToday: number; yellowUsed: number }) => void;
 
-	setLookup: (lookup: SearchInput) => void;
+	setLookup: (lookup: Lookup) => void;
 	setYellow: (decision: Partial<YellowDecision>) => void;
 	failMerchantCode: () => 'retry' | 'locked';
 	registerDelivery: (delivery: { supportName: string; documentNumber: string; phone: string; yellow: boolean; offline: boolean }) => void;
@@ -175,7 +181,7 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 		set((state) => ({ screen: 'F04b', depth: state.depth + 1, navMode: 'push', lockedFrom: state.screen, pinAttempts: 0 })),
 	unlock: () =>
 		set((state) => ({ screen: state.lockedFrom ?? 'F06', navMode: 'replace', lockedFrom: null, pinAttempts: 0 })),
-	startWorkday: () => set({ sessionStarted: true }),
+	startWorkday: ({ deliveriesToday, yellowUsed }) => set({ sessionStarted: true, deliveriesToday, yellowUsed }),
 
 	setLookup: (lookup) => set({ lookup, yellow: emptyYellow, merchantAttempts: 0 }),
 	setYellow: (decision) => set((state) => ({ yellow: { ...state.yellow, ...decision } })),

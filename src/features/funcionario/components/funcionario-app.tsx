@@ -1,10 +1,16 @@
-import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 
 import { seedScreen } from '../demo';
-import { isScreenId, publicScreens, type ScreenId } from '../screens';
+import { isScreenId, lookupScreens, publicScreens, type ScreenId } from '../screens';
 import { useFuncionarioStore } from '../store';
 import { useAutoLock } from '../use-auto-lock';
 import { DevicePendingScreen } from './screens/device-pending-screen';
+import { GreenScreen } from './screens/green-screen';
+import { PreregisterScreen } from './screens/preregister-screen';
+import { PreregisteredScreen } from './screens/preregistered-screen';
+import { RedScreen } from './screens/red-screen';
+import { SearchScreen } from './screens/search-screen';
+import { YellowScreen } from './screens/yellow-screen';
 import { DownloadScreen } from './screens/download-screen';
 import { LoginCodeScreen } from './screens/login-code-screen';
 import { LoginLockedScreen } from './screens/login-locked-screen';
@@ -25,6 +31,13 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F04c: PinLockedScreen,
 	F05: DownloadScreen,
 	F06: WorkdayScreen,
+	F07: SearchScreen,
+	F08: GreenScreen,
+	F09: YellowScreen,
+	F09b: YellowScreen,
+	F10: RedScreen,
+	F12: PreregisterScreen,
+	F13: PreregisteredScreen,
 };
 
 function screenFromHash(): ScreenId | null {
@@ -47,16 +60,22 @@ export function FuncionarioApp() {
 	const depth = useFuncionarioStore((s) => s.depth);
 	const navMode = useFuncionarioStore((s) => s.navMode);
 	const authenticated = useFuncionarioStore((s) => s.authenticated);
+	const hasLookup = useFuncionarioStore((s) => s.lookup !== null);
 	const navigate = useFuncionarioStore((s) => s.navigate);
 	const syncFromHistory = useFuncionarioStore((s) => s.syncFromHistory);
 	const [ready, setReady] = useState(false);
 
 	useAutoLock();
 
-	// Arranque: el hash decide la pantalla inicial y su estado de demo.
-	useLayoutEffect(() => {
-		seedScreen(screenFromHash() ?? 'F01');
-		setReady(true);
+	// Arranque: descarga la jornada (en memoria) y el hash decide la pantalla inicial y su estado de demo.
+	useEffect(() => {
+		let active = true;
+		void seedScreen(screenFromHash() ?? 'F01').then(() => {
+			if (active) setReady(true);
+		});
+		return () => {
+			active = false;
+		};
 	}, []);
 
 	// Store → historial del navegador.
@@ -82,6 +101,11 @@ export function FuncionarioApp() {
 	useEffect(() => {
 		if (ready && !authenticated && !publicScreens.includes(screen)) navigate('F01', { replace: true });
 	}, [ready, authenticated, screen, navigate]);
+
+	// Las pantallas de resultado y entrega necesitan una persona consultada en F07.
+	useEffect(() => {
+		if (ready && authenticated && !hasLookup && lookupScreens.includes(screen)) navigate('F07', { replace: true });
+	}, [ready, authenticated, hasLookup, screen, navigate]);
 
 	if (!ready) return null;
 	const Screen = screens[screen];

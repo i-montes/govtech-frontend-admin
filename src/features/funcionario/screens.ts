@@ -36,3 +36,6 @@ export function isScreenId(value: string): value is ScreenId {
 
 /** Pantallas que no exigen sesión iniciada. */
 export const publicScreens: ReadonlyArray<ScreenId> = ['F01', 'F02', 'F02b', 'F02c', 'F03'];
+
+/** Pantallas que dependen de la persona consultada en F07. */
+export const lookupScreens: ReadonlyArray<ScreenId> = ['F08', 'F09', 'F09b', 'F10', 'F11', 'F12', 'F14', 'F14b', 'F16'];

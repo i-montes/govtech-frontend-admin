@@ -1,10 +1,11 @@
-import { people, unknownDocument } from '@/mocks/people';
 import { maskPhone } from '@/lib/mask';
+import { demoLookups } from '@/mocks/operator-api';
 import { workday } from '@/mocks/workday';
 import { LOGIN_CODE_TTL_SECONDS, MAX_ATTEMPTS, setSession, type CodeRequest } from './auth';
-import type { LoginInput, SearchInput } from './schemas';
+import { findEntryKey, loadWorkday } from './data';
+import type { LoginInput } from './schemas';
 import type { ScreenId } from './screens';
-import { MERCHANT_LOCK_SECONDS, useFuncionarioStore, type FuncionarioState, type PendingDelivery } from './store';
+import { MERCHANT_LOCK_SECONDS, useFuncionarioStore, type FuncionarioState, type Lookup, type PendingDelivery } from './store';
 
 /*
  * Solo demo: entrar por `/app#F09` deja la app en el estado de esa pantalla,
@@ -18,7 +19,7 @@ export const DEMO_PIN = '1234';
 const demoSession = {
 	token: 'vso_demo',
 	expiresAt: Date.now() + 8 * 60 * 60 * 1000,
-	user: { name: workday.officer.fullName, entity: workday.point.entity },
+	user: { name: workday.officer.fullName, entity: 'Alcaldía de Cali' },
 	workdayId: 'jornada-demo',
 };
 
@@ -28,16 +29,7 @@ const officerLogin: LoginInput = {
 	issueDate: workday.officer.issueDate,
 };
 
-function lookupOf(documentNumber: string): SearchInput {
-	const person = people.find((p) => p.documentNumber === documentNumber);
-	return { documentType: person?.documentType ?? 'CC', documentNumber };
-}
-
-const green = lookupOf('1012344567');
-const yellowCompat = lookupOf('52880921');
-const yellowIdentity = lookupOf('1144031290');
-const red = lookupOf('1130443310');
-const unknown = lookupOf(unknownDocument);
+type DemoLookups = Record<keyof typeof demoLookups, Lookup>;
 
 const samplePending: PendingDelivery[] = [
 	{ receipt: 'E-7F3A', supportName: 'Mercado', documentNumber: '1012344567', time: '10:42', state: 'sealed' },
@@ -62,7 +54,7 @@ function codeRequest(secondsLeft: number): CodeRequest {
 const signedIn = { login: officerLogin, authenticated: true };
 const session = { ...signedIn, pin: DEMO_PIN, sessionStarted: true, yellowUsed: 1 };
 
-const seeds: Record<ScreenId, () => Partial<FuncionarioState>> = {
+const seeds: Record<ScreenId, (lookups: DemoLookups) => Partial<FuncionarioState>> = {
 	F01: () => ({}),
 	F02: () => ({ login: officerLogin, codeRequest: codeRequest(LOGIN_CODE_TTL_SECONDS - 1) }),
 	F02b: () => ({ login: officerLogin, codeRequest: codeRequest(192), attemptsLeft: MAX_ATTEMPTS - 1 }),
@@ -74,31 +66,36 @@ const seeds: Record<ScreenId, () => Partial<FuncionarioState>> = {
 	F05: () => ({ ...signedIn, pin: DEMO_PIN }),
 	F06: () => session,
 	F07: () => session,
-	F08: () => ({ ...session, lookup: green }),
-	F09: () => ({ ...session, lookup: yellowCompat }),
-	F09b: () => ({ ...session, lookup: yellowIdentity, yellow: { reason: 'id-checked', otherText: '' } }),
-	F10: () => ({ ...session, lookup: red }),
-	F11: () => ({ ...session, lookup: red }),
-	F12: () => ({ ...session, lookup: unknown }),
-	F13: () => ({ ...session, lookup: unknown }),
-	F14: () => ({ ...session, lookup: green }),
-	F14b: () => ({ ...session, lookup: green, merchantLockedUntil: seconds(MERCHANT_LOCK_SECONDS - 1) }),
-	F15: () => ({ ...session, lookup: green, pending: samplePending.slice(0, 2) }),
-	F16: () => ({ ...session, lookup: green }),
-	F17: () => ({
+	F08: (l) => ({ ...session, lookup: l.green }),
+	F09: (l) => ({ ...session, lookup: l.yellowCompat }),
+	F09b: (l) => ({ ...session, lookup: l.yellowIdentity, yellow: { reason: 'id-checked', otherText: '' } }),
+	F10: (l) => ({ ...session, lookup: l.red }),
+	F11: (l) => ({ ...session, lookup: l.red }),
+	F12: (l) => ({ ...session, lookup: l.unknown }),
+	F13: (l) => ({ ...session, lookup: l.unknown }),
+	F14: (l) => ({ ...session, lookup: l.green }),
+	F14b: (l) => ({ ...session, lookup: l.green, merchantLockedUntil: seconds(MERCHANT_LOCK_SECONDS - 1) }),
+	F15: (l) => ({ ...session, lookup: l.green, pending: samplePending.slice(0, 2) }),
+	F16: (l) => ({ ...session, lookup: l.green }),
+	F17: (l) => ({
 		...session,
-		lookup: green,
+		lookup: l.green,
 		deliveriesToday: 1,
-		lastReceipt: { code: 'E-7F3A', time: '10:42', phone: people[0]?.phone ?? '' },
+		lastReceipt: { code: 'E-7F3A', time: '10:42', phone: '3001234521' },
 	}),
 	F18: () => ({ ...session, pending: samplePending }),
 	F19: () => ({ ...session, pending: samplePending }),
 };
 
 /** Deja el store como si se hubiera llegado a `screen` recorriendo el flujo. */
-export function seedScreen(screen: ScreenId) {
+export async function seedScreen(screen: ScreenId) {
+	await loadWorkday();
+	const entries = await Promise.all(
+		Object.entries(demoLookups).map(async ([name, lookup]) => [name, { ...lookup, entryKey: await findEntryKey(lookup) }]),
+	);
+	const lookups = Object.fromEntries(entries) as DemoLookups;
 	const { hydrate } = useFuncionarioStore.getState();
-	const seed = seeds[screen]();
+	const seed = seeds[screen](lookups);
 	if (seed.authenticated) setSession(demoSession);
 	hydrate({ ...seed, screen, depth: 0, navMode: 'replace' });
 }

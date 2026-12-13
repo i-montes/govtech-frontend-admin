@@ -22,15 +22,19 @@ El PIN es el que se crea en F04. Al entrar por enlace directo a una pantalla con
 
 ## Semáforo (F07 · buscar comerciante)
 
-Apoyo del día: Mercado · Alcaldía de Cali. Todos los documentos son cédulas.
+Las respuestas de jornada, lista y compatibilidad tienen la forma de la API (`operator-api.ts`). La lista solo trae datos enmascarados y una `clave` por persona; el documento escrito se convierte en esa clave para buscarlo sin señal.
+
+Apoyo del día: Mercado · Alcaldía de Cali. Todos los documentos de la demo son cédulas: el mismo número con otro tipo de documento sale "Sin historial".
 
 | Documento | Resultado | Por qué |
 |---|---|---|
-| 1012344567 | Verde (F08) | Recibió Kit escolar, compatible con Mercado |
-| 52880921 | Amarillo (F09) | Recibió Kit de trabajo y no hay regla con Mercado |
+| 1012344567 | Verde (F08) | Recibió Kit escolar, y hay regla "Kit escolar → Mercado" compatible |
+| 52880921 | Amarillo (F09) | Recibió Kit de trabajo y no hay regla "Kit de trabajo → Mercado" |
 | 1144031290 | Amarillo (F09b) | Temis duda de la identidad |
 | 1130443310 | Rojo (F10) | Ya recibió Mercado el 3 dic |
 | Cualquier otro | Sin historial (F12) | No está en la lista del punto |
+
+Prerregistro (F12): el código que le llega al comerciante es `2580`.
 
 Código que dicta el comerciante (F14): `2580`. Tres fallos lo bloquean 2 horas (F14b).
 
