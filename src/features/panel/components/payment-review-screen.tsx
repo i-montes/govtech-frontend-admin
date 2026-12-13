@@ -101,7 +101,7 @@ export function PaymentReviewScreen() {
 				title={`Revisar antes de pagar · ${payment.id}`}
 				description={`${payment.support} · ${formatMoney(payment.amount)} por persona · semáforo con la tabla de compatibilidad versión ${COMPATIBILITY_VERSION}`}
 			/>
-			<div className="flex gap-4">
+			<div className="grid grid-cols-2 gap-3 lg:flex lg:gap-4">
 				<Stat action value={formatCount(counts.green)} label="Verde · se pagan" />
 				<Stat value={formatCount(counts.yellow)} label="Amarillo · decides tú" />
 				<Stat value={formatCount(counts.red)} label="Rojo · no se pagan" />
@@ -111,7 +111,7 @@ export function PaymentReviewScreen() {
 				label="Filtrar por resultado del semáforo"
 				value={tab}
 				onValueChange={setTab}
-				className="inline-grid w-fit"
+				className="grid-flow-row grid-cols-2 rounded-lg lg:inline-grid lg:w-fit lg:grid-flow-col lg:grid-cols-none lg:rounded-pill"
 				options={[
 					{ value: 'yellow', label: `Amarillo (${counts.yellow})` },
 					{ value: 'red', label: `Rojo (${counts.red})` },
@@ -151,14 +151,14 @@ export function PaymentReviewScreen() {
 					Se muestran {greenRows.length} de {formatCount(counts.green)} personas en verde.
 				</p>
 			)}
-			<div className="flex items-start justify-between gap-8">
+			<div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
 				<p className="max-w-160 text-help text-text-muted">
 					Todo amarillo que pagues queda &quot;Con alerta&quot; y lo revisa la veeduría. A quien tiene la billetera a
 					nombre de otra persona le llega un SMS para registrar una propia.{' '}
 					<strong className="font-semibold text-text">Un segundo admin de tu entidad confirma el pago</strong> antes de
 					que salga.
 				</p>
-				<div className="flex shrink-0 flex-col items-end gap-2">
+				<div className="flex shrink-0 flex-col gap-2 lg:items-end">
 					<Button variant="ink" disabled={pending > 0} onClick={send} className="px-9">
 						Enviar a segundo admin
 					</Button>

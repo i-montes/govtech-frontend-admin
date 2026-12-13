@@ -19,5 +19,7 @@ export default defineConfig({
 			PUBLIC_API_URL: 'http://api.test',
 		},
 		restoreMocks: true,
+		// setScreenWidth (src/test/media.ts) simula matchMedia con vi.stubGlobal.
+		unstubGlobals: true,
 	},
 });

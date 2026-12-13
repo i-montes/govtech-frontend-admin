@@ -67,7 +67,7 @@ export function InboxScreen() {
 	return (
 		<>
 			<InboxHeader current={INBOX_PATH} />
-			<div className="grid grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<SelectField
 					label="Entidad"
 					value={filters.entity}
@@ -90,7 +90,7 @@ export function InboxScreen() {
 					options={statusOptions}
 				/>
 			</div>
-			<div className="grid grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<Stat action value={formatCount(counts.open)} label="Abiertas sin respuesta" />
 				<Stat value={formatCount(counts.answered)} label="Respondidas por la entidad" />
 				<Stat value={formatCount(counts.audited)} label="Auditadas este mes" />

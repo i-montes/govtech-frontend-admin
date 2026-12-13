@@ -51,8 +51,8 @@ export function SupportFormScreen() {
 				title="Agregar apoyo"
 				description="Define qué entrega tu entidad y las reglas que usa el semáforo."
 			/>
-			<div className="flex items-start gap-10">
-				<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex w-130 shrink-0 flex-col gap-5">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+				<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex w-full shrink-0 flex-col gap-5 lg:w-130">
 					<TextField label="Nombre del apoyo" placeholder="Ej. Mercado" error={errors.name?.message} {...form.register('name')} />
 					<div className="flex flex-col gap-2">
 						<span aria-hidden className="text-label font-medium">
@@ -110,11 +110,11 @@ export function SupportFormScreen() {
 							Ir a la tabla de compatibilidad
 						</TextLink>
 					</div>
-					<div className="flex gap-3">
-						<Button type="submit" variant="primary" className="w-52">
+					<div className="flex flex-col gap-3 sm:flex-row">
+						<Button type="submit" variant="primary" className="w-full sm:w-52">
 							Guardar
 						</Button>
-						<Button variant="ghost" href={SUPPORTS_PATH} className="w-56">
+						<Button variant="ghost" href={SUPPORTS_PATH} className="w-full sm:w-56">
 							Cancelar
 						</Button>
 					</div>

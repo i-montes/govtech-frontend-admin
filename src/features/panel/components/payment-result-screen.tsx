@@ -44,7 +44,7 @@ export function PaymentResultScreen() {
 				title={`Resultado · ${payment.id}`}
 				description={`Pagado ${day} ${timeLabel(payment.paidAt)}. Cada pago queda sellado con el comprobante del operador de la billetera.`}
 			/>
-			<div className="flex gap-4">
+			<div className="grid grid-cols-2 gap-3 lg:flex lg:gap-4">
 				<Stat value={formatCount(result.paid)} label="Pagados" />
 				<Stat value={formatCount(result.failed)} label="Fallidos (billetera inactiva)" />
 				<Stat action value={`${result.confirmedPercent}%`} label="Confirmaron por WhatsApp" />

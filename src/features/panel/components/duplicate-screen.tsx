@@ -77,15 +77,15 @@ export function DuplicateScreen() {
 				title={`${item.code} · Posible duplicado, certeza media`}
 				description={`Temis: ${item.percent}% · ${item.matchDetail}. Decide si son la misma persona.`}
 			/>
-			<div className="flex items-start gap-8">
-				<div className="flex min-w-0 flex-1 items-start gap-4">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+				<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start">
 					<RecordCard title={`Tu lista · ${entity}`} record={item.ours} />
 					<RecordCard title={`Ya registrado · ${item.matchesWith}`} record={item.theirs} />
 				</div>
 
 				<section
 					aria-labelledby="misma-persona"
-					className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+					className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 				>
 					<h2 id="misma-persona" className="text-status-title">
 						¿Son la misma persona?

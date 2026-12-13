@@ -57,7 +57,7 @@ export function SampleScreen() {
 				Cada semana el sistema elige al azar una muestra de entregas confirmadas. La veeduría llama al comerciante para
 				comprobar que la entrega fue real.
 			</p>
-			<div className="grid grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<Stat value={formatCount(counts.inSample)} label="En la muestra" />
 				<Stat value={formatCount(counts.calls)} label="Llamadas hechas" />
 				<Stat action value={formatCount(counts.mismatch)} label="No coinciden" />
@@ -129,7 +129,7 @@ export function CallScreen() {
 				title={`Llamada · ${delivery.code}`}
 				description={`${delivery.support} · ${delivery.entity} · ${delivery.point} · ${delivery.date} · celular ${delivery.phone}`}
 			/>
-			<div className="flex items-start gap-8">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 				<div className="flex min-w-0 flex-1 flex-col gap-4">
 					<h2 className="text-heading">Guion de la llamada</h2>
 					<ol className="flex flex-col gap-4">
@@ -149,7 +149,7 @@ export function CallScreen() {
 
 				<section
 					aria-labelledby="resultado-llamada"
-					className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+					className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 				>
 					<h2 id="resultado-llamada" className="text-status-title">
 						Resultado

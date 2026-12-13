@@ -105,19 +105,19 @@ export function ListScreen() {
 				)}
 			</div>
 
-			<p className="flex items-baseline gap-3 px-4 text-label font-normal text-text-muted">
+			<p className="flex flex-col gap-1 px-4 text-label font-normal text-text-muted lg:flex-row lg:items-baseline lg:gap-3">
 				<span className="font-semibold text-text">{state.file.name}</span>
 				Subido {dayTimeLabel(state.file.uploadedAt)} · procesado por Temis
 			</p>
 
-			<div className="flex gap-4">
+			<div className="grid grid-cols-2 gap-3 lg:flex lg:gap-4">
 				<Stat value={formatCount(numbers.valid)} label="Registros válidos" />
 				<Stat action value={formatCount(numbers.duplicates)} label="Posibles duplicados" />
 				<Stat value={formatCount(numbers.inconsistencies)} label="Inconsistencias" />
 				<Stat value={formatCount(numbers.withoutCensus)} label="Sin respaldo en censos" />
 			</div>
 
-			<div className="flex items-baseline justify-between gap-4">
+			<div className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-4">
 				<h2 className="text-heading">Posibles duplicados por revisar</h2>
 				<p className="text-help text-text-muted">Certeza media pasa a revisión humana; tu decisión queda firmada</p>
 			</div>
@@ -147,7 +147,7 @@ export function ListScreen() {
 					Lista publicada {dayTimeLabel(state.publishedAt)}. Ya se puede usar para pagar.
 				</Callout>
 			) : (
-				<div className="flex items-center justify-between gap-8">
+				<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
 					<p className="text-help text-text-muted">
 						La lista se puede usar para pagar cuando no queden duplicados por revisar. Publicarla no expone datos
 						personales.

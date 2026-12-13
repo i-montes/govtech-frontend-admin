@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { navigateTo, replaceWith } from '@/lib/navigation';
+import { setScreenWidth } from '@/test/media';
 import { panelHandlers } from '@/test/panel-handlers';
 import { API_URL, server } from '@/test/server';
 import { DEMO_PANEL_CODE, demoPanelAccounts, httpPanelAuth } from '../auth';
@@ -58,6 +59,21 @@ describe('marco del panel', () => {
 
 		await waitFor(() => expect(replaceWith).toHaveBeenCalledWith('/panel/veeduria/bandeja'));
 		expect(screen.queryByText('Pagos a billetera')).not.toBeInTheDocument();
+	});
+
+	test('en el celular el menú está en la barra superior y los pagos son tarjetas', async () => {
+		setScreenWidth(390);
+		await signIn('entidad');
+		render(<PaymentsPage />);
+		const menu = await screen.findByRole('button', { name: 'Menú' });
+		expect(screen.queryByRole('navigation', { name: 'Panel' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('table')).not.toBeInTheDocument();
+		expect(screen.getByText('P-0412 · hoy')).toBeInTheDocument();
+
+		await userEvent.setup().click(menu);
+		const nav = await screen.findByRole('navigation', { name: 'Panel' });
+		expect(within(nav).getByRole('link', { name: 'Pagos' })).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
 	});
 
 	test('la entidad ve su menú con la sección actual marcada', async () => {

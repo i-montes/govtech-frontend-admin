@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -22,8 +22,26 @@ interface TabsProps {
  * cambio de contenido en la misma página.
  */
 export function Tabs({ label, items, current, className }: TabsProps) {
+	const navRef = useRef<HTMLElement>(null);
+
+	// En el celular las pestañas no caben: se deslizan de lado y la actual
+	// queda centrada a la vista. Se mueve solo la barra, nunca la página.
+	useEffect(() => {
+		const nav = navRef.current;
+		const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+		if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+		nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+	}, [current]);
+
 	return (
-		<nav aria-label={label} className={cn('inline-flex w-fit gap-1 rounded-pill bg-surface p-1 shadow-soft', className)}>
+		<nav
+			ref={navRef}
+			aria-label={label}
+			className={cn(
+				'relative inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-pill bg-surface p-1 shadow-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+				className,
+			)}
+		>
 			{items.map((item) => {
 				const active = item.href === current;
 				return (
@@ -32,7 +50,7 @@ export function Tabs({ label, items, current, className }: TabsProps) {
 						href={item.href}
 						aria-current={active ? 'page' : undefined}
 						className={cn(
-							'flex h-10 items-center rounded-pill px-5 text-help font-medium text-text-muted hover:text-text',
+							'flex h-10 shrink-0 items-center rounded-pill px-5 text-help font-medium whitespace-nowrap text-text-muted hover:text-text',
 							active && 'bg-brand-ink text-surface hover:text-surface',
 						)}
 					>

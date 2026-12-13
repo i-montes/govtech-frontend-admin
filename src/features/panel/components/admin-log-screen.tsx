@@ -24,7 +24,7 @@ export function AdminLogScreen() {
 	return (
 		<>
 			<InboxHeader current={LOG_PATH} />
-			<div className="grid grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<SelectField
 					label="Entidad"
 					value={filters.entity}

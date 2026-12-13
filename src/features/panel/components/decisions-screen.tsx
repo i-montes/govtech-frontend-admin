@@ -44,7 +44,7 @@ export function DecisionsScreen() {
 			<p className="text-label font-normal text-text-muted">
 				Cada semana el sistema elige al azar una muestra de las decisiones que tomaron los admins en revisión humana.
 			</p>
-			<div className="grid grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<Stat value={formatCount(counts.month)} label="Decisiones este mes" />
 				<Stat action value={formatCount(counts.inSample)} label="En la muestra sin revisar" />
 				<Stat value={formatCount(counts.reviewed)} label="Revisadas" />
@@ -116,9 +116,9 @@ export function DecisionReviewScreen() {
 				title={`${decision.code} · Posible duplicado, certeza media`}
 				description={`Temis: ${duplicate.percent}% · ${duplicate.matchDetail} · decidió el admin ${decision.admin} de la ${decision.entity}`}
 			/>
-			<div className="flex items-start gap-8">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 				<div className="flex min-w-0 flex-1 flex-col gap-6">
-					<div className="flex items-start gap-4">
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-start">
 						<RecordCard title={`Registro A · ${decision.entity}`} record={duplicate.ours} withName={false} />
 						<RecordCard title={`Registro B · ${duplicate.matchesWith}`} record={duplicate.theirs} withName={false} />
 					</div>
@@ -132,7 +132,7 @@ export function DecisionReviewScreen() {
 
 				<section
 					aria-labelledby="decision-correcta"
-					className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+					className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 				>
 					<h2 id="decision-correcta" className="text-status-title">
 						¿La decisión fue correcta?

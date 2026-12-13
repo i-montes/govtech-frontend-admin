@@ -36,7 +36,7 @@ function AlertPanel({ alert, onAnswered }: { alert: OversightAlert; onAnswered: 
 	return (
 		<section
 			aria-labelledby="alerta-elegida"
-			className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+			className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 		>
 			<p className="text-caption font-semibold tracking-wide text-text-muted uppercase">
 				{alert.code} · {statusBadge[alert.status].label}
@@ -97,7 +97,7 @@ export function EntityAlertsScreen() {
 	const current = alerts.find((a) => a.code === selected) ?? null;
 
 	return (
-		<div className="flex items-start gap-8">
+		<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 			<div className="flex min-w-0 flex-1 flex-col gap-5">
 				<PageHeader title="Alertas de tu entidad" description="Responde cada alerta. La veeduría la audita y la cierra." />
 				{sent && (
@@ -105,7 +105,7 @@ export function EntityAlertsScreen() {
 						<span role="status">Enviaste la respuesta a {sent}. La veeduría la revisa.</span>
 					</Callout>
 				)}
-				<div className="grid grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 					<Stat action value={formatCount(counts.open)} label="Abiertas" />
 					<Stat value={formatCount(counts.answered)} label="Respondidas" />
 					<Stat value={formatCount(counts.audited)} label="Auditadas" />
