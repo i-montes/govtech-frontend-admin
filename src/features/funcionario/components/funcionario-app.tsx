@@ -4,6 +4,7 @@ import { seedScreen } from '../demo';
 import { isScreenId, lookupScreens, publicScreens, type ScreenId } from '../screens';
 import { useFuncionarioStore } from '../store';
 import { useAutoLock } from '../use-auto-lock';
+import { useAutoSendPending } from '../use-send-pending';
 import { DevicePendingScreen } from './screens/device-pending-screen';
 import { GreenScreen } from './screens/green-screen';
 import { MerchantLockedScreen } from './screens/merchant-locked-screen';
@@ -17,6 +18,9 @@ import { ReportScreen } from './screens/report-screen';
 import { SearchScreen } from './screens/search-screen';
 import { YellowScreen } from './screens/yellow-screen';
 import { DownloadScreen } from './screens/download-screen';
+import { EndWorkdayScreen } from './screens/end-workday-screen';
+import { OfflineDeliveryScreen } from './screens/offline-delivery-screen';
+import { PendingScreen } from './screens/pending-screen';
 import { LoginCodeScreen } from './screens/login-code-screen';
 import { LoginLockedScreen } from './screens/login-locked-screen';
 import { LoginScreen } from './screens/login-screen';
@@ -46,8 +50,11 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F13: PreregisteredScreen,
 	F14: VerifyScreen,
 	F14b: MerchantLockedScreen,
+	F15: OfflineDeliveryScreen,
 	F16: RegisterScreen,
 	F17: ReceiptScreen,
+	F18: PendingScreen,
+	F19: EndWorkdayScreen,
 };
 
 function screenFromHash(): ScreenId | null {
@@ -76,6 +83,7 @@ export function FuncionarioApp() {
 	const [ready, setReady] = useState(false);
 
 	useAutoLock();
+	useAutoSendPending();
 
 	// Arranque: descarga la jornada (en memoria) y el hash decide la pantalla inicial y su estado de demo.
 	useEffect(() => {

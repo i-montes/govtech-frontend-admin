@@ -19,6 +19,8 @@ document.elementFromPoint ??= () => null;
 // jsdom tampoco implementa scrollTo (la app sube al inicio al cambiar de pantalla).
 window.scrollTo = () => {};
 // jsdom no implementa ResizeObserver; Radix lo usa para medir controles como la casilla de verificación.
+// jsdom no dibuja en canvas: sin contexto 2D, la firma solo registra que hubo trazo.
+HTMLCanvasElement.prototype.getContext = () => null;
 globalThis.ResizeObserver ??= class {
 	observe() {}
 	unobserve() {}

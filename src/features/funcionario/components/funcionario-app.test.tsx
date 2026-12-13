@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { demoDocuments } from '@/mocks/workday';
@@ -489,4 +489,120 @@ describe('reportar un error', () => {
 
 		expect(await screen.findByText('Ya recibió: Kit de trabajo · Privado · 5 dic')).toBeInTheDocument();
 	});
+});
+
+describe('sin señal, pendientes y fin de jornada', () => {
+	function setOnline(online: boolean) {
+		vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
+		act(() => {
+			window.dispatchEvent(new Event(online ? 'online' : 'offline'));
+		});
+	}
+
+	function sign() {
+		const pad = screen.getByRole('img', { name: /Firma del comerciante/ });
+		fireEvent.pointerDown(pad, { clientX: 10, clientY: 10, pointerId: 1 });
+		fireEvent.pointerMove(pad, { clientX: 60, clientY: 30, pointerId: 1 });
+		fireEvent.pointerUp(pad, { pointerId: 1 });
+	}
+
+	test('guarda una entrega sin señal con foto y firma, y queda por enviar', async () => {
+		const user = userEvent.setup();
+		await openAt('#F14');
+		await user.click(screen.getByRole('button', { name: 'Sin señal · Entrega sin conexión' }));
+
+		expect(await screen.findByRole('heading', { name: 'Entrega sin señal' })).toBeInTheDocument();
+		expect(screen.getByText('Te quedan 10 de 10 entregas sin señal')).toBeInTheDocument();
+		const save = screen.getByRole('button', { name: 'Guardar entrega' });
+		expect(save).toBeDisabled();
+
+		await user.upload(screen.getByLabelText('Foto con el apoyo'), new File(['foto'], 'apoyo.jpg', { type: 'image/jpeg' }));
+		expect(screen.getByText('Foto lista · Cambiar')).toBeInTheDocument();
+		expect(save).toBeDisabled();
+
+		sign();
+		expect(screen.getByRole('img', { name: 'Firma del comerciante: firmada' })).toBeInTheDocument();
+		await user.click(save);
+
+		expect(
+			await screen.findByText('Entrega guardada en el celular. Se envía sola cuando vuelva la señal.'),
+		).toBeInTheDocument();
+		expect(useFuncionarioStore.getState().pending).toHaveLength(1);
+		expect(useFuncionarioStore.getState().pending[0]).toMatchObject({ maskedDocument: '···· 4567', state: 'sealed' });
+	});
+
+	test('con el tope de 10 entregas sin señal no deja guardar aunque tenga foto y firma', async () => {
+		const user = userEvent.setup();
+		await openAt('#F15');
+		await user.upload(screen.getByLabelText('Foto con el apoyo'), new File(['foto'], 'apoyo.jpg', { type: 'image/jpeg' }));
+		sign();
+		expect(screen.getByRole('button', { name: 'Guardar entrega' })).toBeEnabled();
+
+		const sample = useFuncionarioStore.getState().pending[0];
+		if (!sample) throw new Error('La demo de F15 trae entregas pendientes');
+		act(() => useFuncionarioStore.setState({ pending: Array.from({ length: 10 }, (_, i) => ({ ...sample, receipt: `E-${i}` })) }));
+
+		expect(screen.getByText('Te quedan 0 de 10 entregas sin señal')).toBeInTheDocument();
+		expect(screen.getByText('Llegaste al tope: espera a tener señal para seguir')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Guardar entrega' })).toBeDisabled();
+	});
+
+	test('pendientes: muestra estados y la alerta; con señal se envían', async () => {
+		const user = userEvent.setup();
+		await openAt('#F18');
+
+		expect(screen.getByText('3 entregas guardadas en el celular')).toBeInTheDocument();
+		expect(screen.getByText('Sellada')).toBeInTheDocument();
+		expect(screen.getByText('Enviando…')).toBeInTheDocument();
+		expect(screen.getByText('Con alerta')).toBeInTheDocument();
+		expect(screen.getByText(/Recibió un apoyo incompatible en otro punto/)).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: 'Reintentar envío' }));
+		expect(await screen.findByText('No hay entregas por enviar')).toBeInTheDocument();
+	});
+
+	test('sin señal no se puede reintentar, y al volver la señal se envían solas', async () => {
+		await openAt('#F18');
+		setOnline(false);
+
+		expect(screen.getByRole('button', { name: 'Reintentar envío' })).toBeDisabled();
+		expect(screen.getByText('Se envían solas cuando vuelva la señal')).toBeInTheDocument();
+		expect(screen.getByText('Sin conexión')).toBeInTheDocument();
+
+		setOnline(true);
+		expect(await screen.findByText('No hay entregas por enviar')).toBeInTheDocument();
+	});
+
+	test('sin señal y con pendientes, la jornada no se puede terminar', async () => {
+		await openAt('#F19');
+		setOnline(false);
+
+		expect(screen.getByText('Tienes 3 entregas por enviar')).toBeInTheDocument();
+		expect(screen.getByText('No hay señal: la jornada queda abierta y se envían solas cuando la haya.')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Enviar y terminar' })).toBeDisabled();
+	});
+
+	test('terminar envía lo pendiente, cierra la sesión y al día siguiente se entra de nuevo', async () => {
+		const user = userEvent.setup();
+		await openAt('#F19');
+		const { getSession } = await import('../auth');
+
+		await user.click(screen.getByRole('button', { name: 'Enviar y terminar' }));
+
+		expect(await screen.findByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+		expect(window.location.hash).toBe('#F01');
+		expect(useFuncionarioStore.getState()).toMatchObject({ authenticated: false, pending: [], pin: null, sessionStarted: false });
+		expect(getSession()).toBeNull();
+
+		// Entrar otra vez descarga la jornada de nuevo.
+		await fillLogin(user);
+		await enterCode(user, '1234');
+		await user.type(await screen.findByLabelText('PIN de 4 dígitos'), '4321');
+		await user.type(screen.getByLabelText('Confirma el PIN'), '4321');
+		await user.click(screen.getByRole('button', { name: 'Guardar PIN' }));
+		const start = await screen.findByRole('button', { name: 'Empezar jornada' });
+		await vi.waitFor(() => expect(start).toBeEnabled(), { timeout: 4000 });
+		await user.click(start);
+		expect(await screen.findByRole('heading', { name: /Hoy entregas/ })).toBeInTheDocument();
+	}, 15_000);
 });

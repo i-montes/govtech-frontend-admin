@@ -115,6 +115,10 @@ export interface FuncionarioState {
 	registerDelivery: (delivery: DeliveryInput) => void;
 
 	/** Rellena el estado para entrar por enlace directo (`/app#F09`). Solo demo. */
+	/** Quita de la cola las entregas que el servidor ya recibió. */
+	pendingSent: (receipts: ReadonlyArray<string>) => void;
+	/** Cierra la sesión y borra todo el estado de la jornada. */
+	endWorkday: () => void;
 	showNotice: (notice: string) => void;
 	clearNotice: () => void;
 
@@ -232,6 +236,8 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 		}));
 	},
 
+	pendingSent: (receipts) => set((state) => ({ pending: state.pending.filter((p) => !receipts.includes(p.receipt)) })),
+	endWorkday: () => set({ ...useFuncionarioStore.getInitialState(), screen: 'F01', depth: get().depth, navMode: 'replace' }),
 	showNotice: (notice) => set({ notice }),
 	clearNotice: () => set({ notice: null }),
 

@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 
 import { Button } from '@/components/veridia/button';
 import { cn } from '@/lib/utils';
-import { getTodaySupport, getWorkday } from '../../data';
+import { loadWorkday, type Workday } from '../../data';
 import { useFuncionarioStore } from '../../store';
 import { InfoCard } from '../info-card';
 import { ScreenFrame } from '../screen-frame';
@@ -18,25 +18,36 @@ const progressWidth = ['w-0', 'w-1/3', 'w-2/3', 'w-full'] as const;
 export function DownloadScreen() {
 	const startWorkday = useFuncionarioStore((s) => s.startWorkday);
 	const navigate = useFuncionarioStore((s) => s.navigate);
-	const { point, quantityPerPerson, compatibilityVersion, deliveriesToday, yellowUsed } = getWorkday();
-	const support = getTodaySupport();
+	// La jornada se descarga aquí (al terminar la anterior se borró del celular).
+	const [workday, setWorkday] = useState<Workday | null>(null);
+	useEffect(() => {
+		let active = true;
+		void loadWorkday().then((loaded) => {
+			if (active) setWorkday(loaded);
+		});
+		return () => {
+			active = false;
+		};
+	}, []);
 
 	const steps = [
 		'Lista del punto descargada y cifrada',
-		`Tabla de compatibilidad · versión ${compatibilityVersion}`,
+		workday ? `Tabla de compatibilidad · versión ${workday.compatibilityVersion}` : 'Tabla de compatibilidad',
 		'Punto y apoyo asignados por el admin',
 	];
 	const [done, setDone] = useState(0);
 	const finished = done === steps.length;
 
 	useEffect(() => {
-		if (finished) return;
+		// El primer paso termina cuando llega la lista; los demás simulan el avance.
+		if (finished || !workday) return;
 		const id = window.setTimeout(() => setDone((n) => n + 1), STEP_DELAY_MS);
 		return () => window.clearTimeout(id);
-	}, [done, finished]);
+	}, [done, finished, workday]);
 
 	function start() {
-		startWorkday({ deliveriesToday, yellowUsed });
+		if (!workday) return;
+		startWorkday({ deliveriesToday: workday.deliveriesToday, yellowUsed: workday.yellowUsed });
 		navigate('F06', { replace: true });
 	}
 
@@ -87,9 +98,11 @@ export function DownloadScreen() {
 					);
 				})}
 			</ul>
-			<InfoCard title={`${point.name} · ${point.entity}`}>
-				Hoy entregas: {support.name} · {quantityPerPerson} por persona
-			</InfoCard>
+			{workday && (
+				<InfoCard title={`${workday.point.name} · ${workday.point.entity}`}>
+					Hoy entregas: {workday.support.name} · {workday.quantityPerPerson} por persona
+				</InfoCard>
+			)}
 			<p className="text-help text-text-muted">Con esto el semáforo funciona aunque no haya señal.</p>
 		</ScreenFrame>
 	);

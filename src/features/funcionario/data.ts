@@ -192,3 +192,17 @@ export function recordDelivery(entryKey: string) {
 export async function sendReport(_input: { entryKey: string; reason: string; note: string }): Promise<'sent'> {
 	return 'sent';
 }
+
+/** "Terminar jornada": se borra del celular la lista del punto. */
+export function clearWorkday() {
+	loaded = null;
+	loading = null;
+}
+
+/**
+ * Envía las entregas guardadas sin señal (F18, F19). Pendiente backend: la API del
+ * operador aún no tiene esta ruta; la demo las da por recibidas.
+ */
+export async function sendPendingDeliveries(receipts: ReadonlyArray<string>): Promise<ReadonlyArray<string>> {
+	return receipts;
+}
