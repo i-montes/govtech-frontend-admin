@@ -27,10 +27,11 @@ const decisionLabel: Record<DuplicateDecision, string> = {
 	merge: 'Sí, unificar',
 };
 
-function RecordCard({ title, record }: { title: string; record: PersonRecord }) {
+/** Registro enmascarado de un posible duplicado (A1a, V4). La veeduría no ve el nombre. */
+export function RecordCard({ title, record, withName = true }: { title: string; record: PersonRecord; withName?: boolean }) {
 	const rows: Array<[string, string]> = [
 		['Documento', record.document],
-		['Nombre', record.name],
+		...(withName ? [['Nombre', record.name] as [string, string]] : []),
 		['Celular', record.phone],
 		['Zona', record.zone],
 		['Apoyos', record.supports],

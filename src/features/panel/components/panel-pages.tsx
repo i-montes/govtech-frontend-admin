@@ -1,6 +1,8 @@
+import { AdminLogScreen } from './admin-log-screen';
 import { CaseScreen } from './case-screen';
 import { ChargeScreen } from './charge-screen';
 import { COMPATIBILITY_PATH, CompatibilityScreen } from './compatibility-screen';
+import { DecisionReviewScreen, DecisionsScreen } from './decisions-screen';
 import { DuplicateScreen } from './duplicate-screen';
 import { ENTITY_ALERTS_PATH, EntityAlertsScreen } from './entity-alerts-screen';
 import { INBOX_PATH, InboxScreen } from './inbox-screen';
@@ -11,6 +13,7 @@ import { PaymentResultScreen } from './payment-result-screen';
 import { PaymentReviewScreen } from './payment-review-screen';
 import { PAYMENTS_PATH, PaymentsScreen } from './payments-screen';
 import { PointFormScreen } from './point-form-screen';
+import { CallScreen, SampleScreen } from './sample-screen';
 import { SupportFormScreen } from './support-form-screen';
 import { SUPPORTS_PATH, SupportsScreen } from './supports-screen';
 
@@ -124,6 +127,46 @@ export function EntityAlertsPage() {
 	return (
 		<PanelShell role="entidad" current={ENTITY_ALERTS_PATH}>
 			<EntityAlertsScreen />
+		</PanelShell>
+	);
+}
+
+export function DecisionsPage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<DecisionsScreen />
+		</PanelShell>
+	);
+}
+
+export function DecisionReviewPage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<DecisionReviewScreen />
+		</PanelShell>
+	);
+}
+
+export function SamplePage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<SampleScreen />
+		</PanelShell>
+	);
+}
+
+export function CallPage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<CallScreen />
+		</PanelShell>
+	);
+}
+
+export function AdminLogPage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<AdminLogScreen />
 		</PanelShell>
 	);
 }

@@ -30,11 +30,38 @@ const stateSchema = z.object({
 	),
 	personalDataViews: z.array(z.object({ code: z.string(), reason: z.string(), at: z.string() })),
 	responses: z.record(z.string(), z.string()).default({}),
+	/** Respuestas de la entidad con su hora, para la bitácora (V7). */
+	responseLog: z.array(z.object({ code: z.string(), response: z.string(), at: z.string() })).default([]),
+	/** Alertas que abrió la veeduría: decisión de duplicado o llamada que no coincide. */
+	extraAlerts: z
+		.array(
+			z.object({
+				code: z.string(),
+				type: z.string(),
+				kind: z.string(),
+				entity: z.string(),
+				origin: z.enum(['Comerciante', 'Sistema', 'Veeduría']),
+				status: z.enum(['open', 'answered', 'audited']),
+				detail: z.null(),
+				watchdogOnly: z.boolean().optional(),
+				date: z.string(),
+				summary: z.object({ context: z.string(), detail: z.string() }).optional(),
+			}),
+		)
+		.default([]),
 });
 type OversightState = z.infer<typeof stateSchema>;
 
 const KEY = 'veridia-demo-veeduria';
-const empty: OversightState = { status: {}, events: {}, chargeActions: {}, personalDataViews: [], responses: {} };
+const empty: OversightState = {
+	status: {},
+	events: {},
+	chargeActions: {},
+	personalDataViews: [],
+	responses: {},
+	responseLog: [],
+	extraAlerts: [],
+};
 
 function load(): OversightState {
 	const raw = sessionStorage.getItem(KEY);
@@ -68,7 +95,7 @@ export const defaultFilters: AlertFilters = { entity: ALL, kind: ALL, status: 'p
 
 export function listAlerts(filters: AlertFilters = defaultFilters): OversightAlert[] {
 	const state = load();
-	return oversightAlerts
+	return [...oversightAlerts, ...state.extraAlerts]
 		.map((alert) => ({ ...alert, status: state.status[alert.code] ?? alert.status }))
 		.filter((alert) => filters.entity === ALL || alert.entity === filters.entity)
 		.filter((alert) => filters.kind === ALL || alert.kind === filters.kind)
@@ -174,6 +201,21 @@ export function respondToAlert(code: string, response: string, now = new Date())
 	const state = load();
 	state.status[code] = 'answered';
 	state.responses[code] = response;
+	state.responseLog.push({ code, response, at: now.toISOString() });
 	addEvent(state, code, { title: 'Respuesta de la entidad', meta: `${dayTimeLabel(now.toISOString(), now)} · “${response}”` });
+	save(state);
+}
+
+export function responseLog() {
+	return load().responseLog;
+}
+
+export type NewAlert = Omit<OversightAlert, 'status' | 'detail' | 'fix'>;
+
+/** La veeduría abre una alerta nueva; la entidad la ve en A6 (salvo las de solo veeduría). */
+export function openAlert(alert: NewAlert) {
+	const state = load();
+	if (getAlert(alert.code)) throw new Error('Ya existe una alerta con ese código');
+	state.extraAlerts.push({ ...alert, status: 'open', detail: null });
 	save(state);
 }

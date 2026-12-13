@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { DecisionsPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Decisiones de duplicados">
+	<DecisionsPage client:only="react" />
+</BaseLayout>

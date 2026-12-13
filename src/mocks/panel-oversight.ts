@@ -5,7 +5,7 @@
  */
 
 export type AlertStatus = 'open' | 'answered' | 'audited';
-export type AlertOrigin = 'Comerciante' | 'Sistema';
+export type AlertOrigin = 'Comerciante' | 'Sistema' | 'Veeduría';
 /** Pantalla de detalle, si el diseño la tiene. */
 export type AlertDetail = 'case' | 'charge' | null;
 
