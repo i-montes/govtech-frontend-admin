@@ -13,7 +13,8 @@ export type PendingState = 'sealed' | 'sending' | 'alert';
 export interface PendingDelivery {
 	receipt: string;
 	supportName: string;
-	documentNumber: string;
+	/** Solo enmascarado: '···· 4567'. */
+	maskedDocument: string;
 	time: string;
 	state: PendingState;
 }
@@ -26,7 +27,15 @@ export interface Lookup extends SearchInput {
 export interface Receipt {
 	code: string;
 	time: string;
-	phone: string;
+	maskedPhone: string;
+}
+
+export interface DeliveryInput {
+	supportName: string;
+	maskedDocument: string;
+	maskedPhone: string;
+	yellow: boolean;
+	offline: boolean;
 }
 
 export interface YellowDecision {
@@ -68,7 +77,10 @@ export interface FuncionarioState {
 	lookup: Lookup | null;
 	yellow: YellowDecision;
 	merchantAttempts: number;
-	merchantLockedUntil: number;
+	/** F14b: hasta cuándo está bloqueado cada comerciante, por su clave en la lista. */
+	merchantLocks: Record<string, number>;
+	/** Clave del comerciante que pasó la verificación de F14 (habilita F16). */
+	verifiedKey: string | null;
 
 	deliveriesToday: number;
 	yellowUsed: number;
@@ -96,8 +108,9 @@ export interface FuncionarioState {
 
 	setLookup: (lookup: Lookup) => void;
 	setYellow: (decision: Partial<YellowDecision>) => void;
-	failMerchantCode: () => 'retry' | 'locked';
-	registerDelivery: (delivery: { supportName: string; documentNumber: string; phone: string; yellow: boolean; offline: boolean }) => void;
+	failMerchantCode: (entryKey: string) => 'retry' | 'locked';
+	merchantVerified: (entryKey: string) => void;
+	registerDelivery: (delivery: DeliveryInput) => void;
 
 	/** Rellena el estado para entrar por enlace directo (`/app#F09`). Solo demo. */
 	hydrate: (partial: Partial<FuncionarioState>) => void;
@@ -137,7 +150,8 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 	lookup: null,
 	yellow: emptyYellow,
 	merchantAttempts: 0,
-	merchantLockedUntil: 0,
+	merchantLocks: {},
+	verifiedKey: null,
 
 	deliveriesToday: 0,
 	yellowUsed: 0,
@@ -183,26 +197,31 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 		set((state) => ({ screen: state.lockedFrom ?? 'F06', navMode: 'replace', lockedFrom: null, pinAttempts: 0 })),
 	startWorkday: ({ deliveriesToday, yellowUsed }) => set({ sessionStarted: true, deliveriesToday, yellowUsed }),
 
-	setLookup: (lookup) => set({ lookup, yellow: emptyYellow, merchantAttempts: 0 }),
+	setLookup: (lookup) => set({ lookup, yellow: emptyYellow, merchantAttempts: 0, verifiedKey: null }),
 	setYellow: (decision) => set((state) => ({ yellow: { ...state.yellow, ...decision } })),
-	failMerchantCode: () => {
+	failMerchantCode: (entryKey) => {
 		const attempts = get().merchantAttempts + 1;
 		if (attempts >= MAX_ATTEMPTS) {
-			set({ merchantAttempts: 0, merchantLockedUntil: secondsFromNow(MERCHANT_LOCK_SECONDS) });
+			set((state) => ({
+				merchantAttempts: 0,
+				merchantLocks: { ...state.merchantLocks, [entryKey]: secondsFromNow(MERCHANT_LOCK_SECONDS) },
+			}));
 			return 'locked';
 		}
 		set({ merchantAttempts: attempts });
 		return 'retry';
 	},
-	registerDelivery: ({ supportName, documentNumber, phone, yellow, offline }) => {
-		const receipt: Receipt = { code: receiptCode(), time: clockTime(), phone };
+	merchantVerified: (entryKey) => set({ merchantAttempts: 0, verifiedKey: entryKey }),
+	registerDelivery: ({ supportName, maskedDocument, maskedPhone, yellow, offline }) => {
+		const receipt: Receipt = { code: receiptCode(), time: clockTime(), maskedPhone };
 		set((state) => ({
 			deliveriesToday: state.deliveriesToday + 1,
 			yellowUsed: state.yellowUsed + (yellow ? 1 : 0),
 			lastReceipt: receipt,
 			yellow: emptyYellow,
+			verifiedKey: null,
 			pending: offline
-				? [{ receipt: receipt.code, supportName, documentNumber, time: receipt.time, state: 'sealed' }, ...state.pending]
+				? [{ receipt: receipt.code, supportName, maskedDocument, time: receipt.time, state: 'sealed' }, ...state.pending]
 				: state.pending,
 		}));
 	},

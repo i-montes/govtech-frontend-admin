@@ -72,6 +72,7 @@ async function downloadWorkday(): Promise<Workday> {
 				key: entry.clave,
 				maskedName: entry.nombre_enmascarado,
 				maskedDocument: entry.documento_enmascarado,
+				maskedPhone: entry.celular_enmascarado,
 				identityDoubt: entry.duda_identidad,
 				received: entry.historial.map((h) => ({
 					supportId: h.apoyo_id,
@@ -158,4 +159,28 @@ export function getZones(): ReadonlyArray<{ value: string; label: string }> {
  */
 export async function preregister(input: Preregistration): Promise<'ok' | 'invalid-code'> {
 	return input.code === demoCodes.merchant ? 'ok' : 'invalid-code';
+}
+
+/**
+ * Valida el código que dicta el comerciante (F14). Pendiente backend: la API del
+ * operador aún no tiene esta ruta; la demo acepta el código 2580.
+ */
+export async function verifyMerchantCode(_entryKey: string, code: string): Promise<'ok' | 'invalid'> {
+	return code === demoCodes.merchant ? 'ok' : 'invalid';
+}
+
+/**
+ * Registra la entrega en la lista local: si la misma persona se busca otra vez
+ * hoy, el semáforo ya cuenta este apoyo. Pendiente backend: envío a la API.
+ */
+export function recordDelivery(entryKey: string) {
+	const workday = getWorkday();
+	const entry = workday.entries.get(entryKey);
+	if (!entry) return;
+	const today = new Date();
+	const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+	entry.received = [
+		{ supportId: workday.support.id, supportName: workday.support.name, provider: workday.support.provider, date: shortDate(iso) },
+		...entry.received,
+	];
 }

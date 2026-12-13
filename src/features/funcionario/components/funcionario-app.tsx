@@ -6,6 +6,10 @@ import { useFuncionarioStore } from '../store';
 import { useAutoLock } from '../use-auto-lock';
 import { DevicePendingScreen } from './screens/device-pending-screen';
 import { GreenScreen } from './screens/green-screen';
+import { MerchantLockedScreen } from './screens/merchant-locked-screen';
+import { ReceiptScreen } from './screens/receipt-screen';
+import { RegisterScreen } from './screens/register-screen';
+import { VerifyScreen } from './screens/verify-screen';
 import { PreregisterScreen } from './screens/preregister-screen';
 import { PreregisteredScreen } from './screens/preregistered-screen';
 import { RedScreen } from './screens/red-screen';
@@ -38,6 +42,10 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F10: RedScreen,
 	F12: PreregisterScreen,
 	F13: PreregisteredScreen,
+	F14: VerifyScreen,
+	F14b: MerchantLockedScreen,
+	F16: RegisterScreen,
+	F17: ReceiptScreen,
 };
 
 function screenFromHash(): ScreenId | null {

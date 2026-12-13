@@ -6,7 +6,7 @@ import type {
 	WorkdayListResponse,
 	WorkdayResponse,
 } from '@/features/funcionario/schemas';
-import { maskDocument, maskName } from '@/lib/mask';
+import { maskDocument, maskName, maskPhone } from '@/lib/mask';
 
 /*
  * Respuestas de la API del operador (docs/api.md del backend) para la demo.
@@ -48,6 +48,7 @@ interface RegistryPerson {
 	documentType: DocumentType;
 	documentNumber: string;
 	fullName: string;
+	phone: string;
 	history: WorkdayListResponse['entradas'][number]['historial'];
 	identityDoubt: boolean;
 }
@@ -62,6 +63,7 @@ const registry: ReadonlyArray<RegistryPerson> = [
 		documentType: 'CC',
 		documentNumber: '1012344567',
 		fullName: 'María López',
+		phone: '3001234521',
 		history: [{ apoyo_id: 'kit-escolar', entidad: 'Privado', fecha: '2026-12-05' }],
 		identityDoubt: false,
 	},
@@ -70,6 +72,7 @@ const registry: ReadonlyArray<RegistryPerson> = [
 		documentType: 'CC',
 		documentNumber: '52880921',
 		fullName: 'Marta Lozano',
+		phone: '3157704521',
 		history: [{ apoyo_id: 'kit-trabajo', entidad: 'Privado', fecha: '2026-12-05' }],
 		identityDoubt: false,
 	},
@@ -78,6 +81,7 @@ const registry: ReadonlyArray<RegistryPerson> = [
 		documentType: 'CC',
 		documentNumber: '1144031290',
 		fullName: 'Mariana Luna',
+		phone: '3209914521',
 		history: [],
 		identityDoubt: true,
 	},
@@ -86,6 +90,7 @@ const registry: ReadonlyArray<RegistryPerson> = [
 		documentType: 'CC',
 		documentNumber: '1130443310',
 		fullName: 'Marcela Lara',
+		phone: '3012284521',
 		history: [{ apoyo_id: 'mercado', entidad: 'Alcaldía de Cali', fecha: '2026-12-03' }],
 		identityDoubt: false,
 	},
@@ -98,6 +103,7 @@ export async function fetchWorkdayList(): Promise<WorkdayListResponse> {
 			clave: await listKey(LIST_SECRET, person.documentType, person.documentNumber),
 			nombre_enmascarado: maskName(person.fullName),
 			documento_enmascarado: maskDocument(person.documentNumber),
+			celular_enmascarado: maskPhone(person.phone, 'dots'),
 			historial: person.history,
 			duda_identidad: person.identityDoubt,
 		})),

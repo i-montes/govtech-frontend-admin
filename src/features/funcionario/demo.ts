@@ -32,9 +32,9 @@ const officerLogin: LoginInput = {
 type DemoLookups = Record<keyof typeof demoLookups, Lookup>;
 
 const samplePending: PendingDelivery[] = [
-	{ receipt: 'E-7F3A', supportName: 'Mercado', documentNumber: '1012344567', time: '10:42', state: 'sealed' },
-	{ receipt: 'E-91B0', supportName: 'Mercado', documentNumber: '1144031290', time: '10:37', state: 'sending' },
-	{ receipt: 'E-22C1', supportName: 'Mercado', documentNumber: '30118833', time: '10:31', state: 'alert' },
+	{ receipt: 'E-7F3A', supportName: 'Mercado', maskedDocument: '···· 4567', time: '10:42', state: 'sealed' },
+	{ receipt: 'E-91B0', supportName: 'Mercado', maskedDocument: '···· 1290', time: '10:37', state: 'sending' },
+	{ receipt: 'E-22C1', supportName: 'Mercado', maskedDocument: '···· 8833', time: '10:31', state: 'alert' },
 ];
 
 function seconds(n: number): number {
@@ -74,14 +74,18 @@ const seeds: Record<ScreenId, (lookups: DemoLookups) => Partial<FuncionarioState
 	F12: (l) => ({ ...session, lookup: l.unknown }),
 	F13: (l) => ({ ...session, lookup: l.unknown }),
 	F14: (l) => ({ ...session, lookup: l.green }),
-	F14b: (l) => ({ ...session, lookup: l.green, merchantLockedUntil: seconds(MERCHANT_LOCK_SECONDS - 1) }),
+	F14b: (l) => ({
+		...session,
+		lookup: l.green,
+		merchantLocks: l.green.entryKey ? { [l.green.entryKey]: seconds(MERCHANT_LOCK_SECONDS - 1) } : {},
+	}),
 	F15: (l) => ({ ...session, lookup: l.green, pending: samplePending.slice(0, 2) }),
-	F16: (l) => ({ ...session, lookup: l.green }),
+	F16: (l) => ({ ...session, lookup: l.green, verifiedKey: l.green.entryKey }),
 	F17: (l) => ({
 		...session,
 		lookup: l.green,
 		deliveriesToday: 1,
-		lastReceipt: { code: 'E-7F3A', time: '10:42', phone: '3001234521' },
+		lastReceipt: { code: 'E-7F3A', time: '10:42', maskedPhone: '··· 4521' },
 	}),
 	F18: () => ({ ...session, pending: samplePending }),
 	F19: () => ({ ...session, pending: samplePending }),

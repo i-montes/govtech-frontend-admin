@@ -339,3 +339,93 @@ describe('semáforo', () => {
 		expect(useFuncionarioStore.getState().screen).toBe('F07');
 	});
 });
+
+describe('verificar, registrar y comprobante', () => {
+	async function searchFromWorkday(user: User, documentNumber: string) {
+		await user.click(screen.getByRole('button', { name: /Nueva entrega/ }));
+		await user.type(await screen.findByLabelText('Número de documento'), documentNumber);
+		await user.click(screen.getByRole('button', { name: 'Consultar' }));
+	}
+
+	async function verifyMerchant(user: User, code: string) {
+		await user.type(screen.getByLabelText('Código que dicta el comerciante'), code);
+		await user.click(screen.getByRole('button', { name: 'Verificar' }));
+	}
+
+	test('entrega en verde de punta a punta; la misma persona luego sale en rojo', async () => {
+		const user = userEvent.setup();
+		await openAt('#F06');
+		await searchFromWorkday(user, '1012344567');
+		await user.click(await screen.findByRole('button', { name: 'Continuar' }));
+
+		expect(await screen.findByRole('heading', { name: 'Verificar identidad' })).toBeInTheDocument();
+		expect(screen.getByText('Cédula ···· 4567 · Mar** L***')).toBeInTheDocument();
+		expect(screen.getByText('Celular de la lista ··· 4521')).toBeInTheDocument();
+
+		await user.type(screen.getByLabelText('Código que dicta el comerciante'), '2580');
+		expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled();
+		await user.click(screen.getByRole('checkbox', { name: 'Revisé el documento físico y coincide' }));
+		await user.click(screen.getByRole('button', { name: 'Verificar' }));
+
+		expect(await screen.findByRole('heading', { name: 'Registrar entrega' })).toBeInTheDocument();
+		expect(screen.getByText('···· 4567 · Mar** L***')).toBeInTheDocument();
+		expect(screen.getByText('Código verificado')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Registrar entrega' }));
+
+		expect(await screen.findByRole('heading', { name: 'Entrega registrada' })).toBeInTheDocument();
+		expect(screen.getByText(/^Comprobante E-[0-9A-F]{4}$/)).toBeInTheDocument();
+		expect(screen.getByText('Enviado por SMS al celular ··· 4521')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: 'Volver a la jornada' }));
+		expect(await screen.findByText('Entregas hoy')).toBeInTheDocument();
+		expect(screen.getByText('01')).toBeInTheDocument();
+
+		await searchFromWorkday(user, '1012344567');
+		expect(await screen.findByText('Ya tiene un apoyo incompatible')).toBeInTheDocument();
+	}, 15_000);
+
+	test('tres códigos errados bloquean a ese comerciante 2 horas', async () => {
+		const user = userEvent.setup();
+		await openAt('#F14');
+		await user.click(screen.getByRole('checkbox', { name: 'Revisé el documento físico y coincide' }));
+
+		await verifyMerchant(user, '1111');
+		expect(await screen.findByText(/Código incorrecto\. Intento 2 de 3/)).toBeInTheDocument();
+		expect(screen.getByLabelText('Código que dicta el comerciante')).toHaveAttribute('aria-invalid', 'true');
+		await verifyMerchant(user, '2222');
+		await screen.findByText(/Intento 3 de 3/);
+		await verifyMerchant(user, '3333');
+
+		expect(await screen.findByText('Comerciante bloqueado por 2 horas')).toBeInTheDocument();
+		expect(screen.getByRole('timer')).toHaveTextContent(/1:59:5\d|2:00:00/);
+
+		// Volver a F14 con el mismo comerciante lleva otra vez al bloqueo.
+		act(() => useFuncionarioStore.getState().navigate('F14'));
+		expect(await screen.findByText('Comerciante bloqueado por 2 horas')).toBeInTheDocument();
+	});
+
+	test('una entrega en amarillo cuenta para el tope del día', async () => {
+		const user = userEvent.setup();
+		await openAt('#F06');
+		const before = useFuncionarioStore.getState().yellowUsed;
+		await searchFromWorkday(user, '52880921');
+		await user.click(await screen.findByRole('radio', { name: 'Mostró el comprobante y es otro tipo de apoyo' }));
+		await user.click(screen.getByRole('button', { name: 'Entregar con alerta' }));
+
+		await screen.findByRole('heading', { name: 'Verificar identidad' });
+		await user.click(screen.getByRole('checkbox', { name: 'Revisé el documento físico y coincide' }));
+		await verifyMerchant(user, '2580');
+		await user.click(await screen.findByRole('button', { name: 'Registrar entrega' }));
+
+		await screen.findByRole('heading', { name: 'Entrega registrada' });
+		expect(useFuncionarioStore.getState().yellowUsed).toBe(before + 1);
+	}, 15_000);
+
+	test('no se llega a registrar sin verificar el código', async () => {
+		await openAt('#F14');
+		act(() => useFuncionarioStore.getState().navigate('F16'));
+
+		expect(await screen.findByRole('heading', { name: 'Verificar identidad' })).toBeInTheDocument();
+		expect(useFuncionarioStore.getState().screen).toBe('F14');
+	});
+});

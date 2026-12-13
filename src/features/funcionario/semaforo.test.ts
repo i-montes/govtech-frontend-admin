@@ -19,6 +19,7 @@ function entry(overrides: Partial<ListEntry> = {}): ListEntry {
 		key: 'k',
 		maskedName: 'Mar** L***',
 		maskedDocument: '···· 4567',
+		maskedPhone: '··· 4521',
 		received: [],
 		identityDoubt: false,
 		...overrides,

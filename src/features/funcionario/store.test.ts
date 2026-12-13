@@ -53,7 +53,7 @@ describe('código de inicio de sesión', () => {
 describe('PIN', () => {
 	test('al tercer fallo borra el PIN y conserva las entregas guardadas', () => {
 		store().setPin('4321');
-		store().registerDelivery({ supportName: 'Mercado', documentNumber: '1', phone: '3', yellow: false, offline: true });
+		store().registerDelivery({ supportName: 'Mercado', maskedDocument: '···· 0001', maskedPhone: '··· 0003', yellow: false, offline: true });
 		store().failPin();
 		store().failPin();
 		expect(store().failPin()).toBe('locked');
@@ -73,20 +73,32 @@ describe('PIN', () => {
 describe('entregas', () => {
 	test('cuenta entregas y amarillos; solo las de sin señal quedan pendientes', () => {
 		store().setYellow({ reason: 'otro', otherText: 'Sin cédula física' });
-		store().registerDelivery({ supportName: 'Mercado', documentNumber: '1', phone: '3104564521', yellow: true, offline: false });
+		store().registerDelivery({ supportName: 'Mercado', maskedDocument: '···· 0001', maskedPhone: '··· 4521', yellow: true, offline: false });
 		expect(store()).toMatchObject({ deliveriesToday: 1, yellowUsed: 1, pending: [] });
 		expect(store().yellow).toEqual({ reason: null, otherText: '' });
 		expect(store().lastReceipt?.code).toMatch(/^E-[0-9A-F]{4}$/);
 
-		store().registerDelivery({ supportName: 'Mercado', documentNumber: '2', phone: '3', yellow: false, offline: true });
+		store().registerDelivery({ supportName: 'Mercado', maskedDocument: '···· 0002', maskedPhone: '··· 0003', yellow: false, offline: true });
 		expect(store()).toMatchObject({ deliveriesToday: 2, yellowUsed: 1 });
-		expect(store().pending[0]).toMatchObject({ documentNumber: '2', state: 'sealed' });
+		expect(store().pending[0]).toMatchObject({ maskedDocument: '···· 0002', state: 'sealed' });
 	});
 
-	test('el código del comerciante bloquea 2 horas al tercer fallo', () => {
-		store().failMerchantCode();
-		store().failMerchantCode();
-		expect(store().failMerchantCode()).toBe('locked');
-		expect(store().merchantLockedUntil).toBe(Date.now() + MERCHANT_LOCK_SECONDS * 1000);
+	test('el código del comerciante bloquea 2 horas solo a ese comerciante, al tercer fallo', () => {
+		expect(store().failMerchantCode('a')).toBe('retry');
+		store().failMerchantCode('a');
+		expect(store().failMerchantCode('a')).toBe('locked');
+		expect(store().merchantLocks).toEqual({ a: Date.now() + MERCHANT_LOCK_SECONDS * 1000 });
+		expect(store().merchantAttempts).toBe(0);
+	});
+
+	test('verificar habilita el registro y registrar o buscar otra persona lo quita', () => {
+		store().merchantVerified('a');
+		expect(store().verifiedKey).toBe('a');
+		store().registerDelivery({ supportName: 'Mercado', maskedDocument: '···· 0001', maskedPhone: '··· 0003', yellow: false, offline: false });
+		expect(store().verifiedKey).toBeNull();
+
+		store().merchantVerified('a');
+		store().setLookup({ documentType: 'CC', documentNumber: '12345', entryKey: null });
+		expect(store().verifiedKey).toBeNull();
 	});
 });

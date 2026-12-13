@@ -131,6 +131,8 @@ export const workdayListResponseSchema = z.object({
 			clave: z.string(),
 			nombre_enmascarado: z.string(),
 			documento_enmascarado: z.string(),
+			// Pendiente backend: la doc no trae el celular; F14, F16 y F17 muestran "··· 4521".
+			celular_enmascarado: z.string(),
 			// Pendiente backend: la doc no da la forma del historial ni la duda de identidad.
 			historial: z.array(z.object({ apoyo_id: z.string(), entidad: z.string(), fecha: z.iso.date() })),
 			duda_identidad: z.boolean().default(false),
@@ -172,6 +174,7 @@ export interface ListEntry {
 	key: string;
 	maskedName: string;
 	maskedDocument: string;
+	maskedPhone: string;
 	received: ReceivedSupport[];
 	identityDoubt: boolean;
 }
