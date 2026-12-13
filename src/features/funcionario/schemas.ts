@@ -90,6 +90,27 @@ export const preregistrationSchema = z.object({
 export type PreregistrationInput = z.input<typeof preregistrationSchema>;
 export type Preregistration = z.output<typeof preregistrationSchema>;
 
+export const reportReasons = [
+	{ value: 'not-received', label: 'Dice que no recibió ese apoyo' },
+	{ value: 'other-person', label: 'Los datos son de otra persona' },
+	{ value: 'other', label: 'Otro motivo' },
+] as const;
+
+/** F11 · Reportar un error en los datos. Con "Otro motivo" la nota explica cuál. */
+export const reportSchema = z
+	.object({
+		reason: z.enum(['not-received', 'other-person', 'other'], 'Elige qué pasó').nullable(),
+		note: z.string().trim().max(200, 'Máximo 200 caracteres'),
+	})
+	.superRefine((value, ctx) => {
+		if (value.reason === null) ctx.addIssue({ code: 'custom', path: ['reason'], message: 'Elige qué pasó' });
+		if (value.reason === 'other' && value.note.length < 5) {
+			ctx.addIssue({ code: 'custom', path: ['note'], message: 'Cuéntanos el motivo en pocas palabras' });
+		}
+	});
+export type ReportInput = z.input<typeof reportSchema>;
+export type Report = z.output<typeof reportSchema>;
+
 /* ---------- Respuestas de la API del operador (docs/api.md) ---------- */
 
 /*

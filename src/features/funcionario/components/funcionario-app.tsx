@@ -13,6 +13,7 @@ import { VerifyScreen } from './screens/verify-screen';
 import { PreregisterScreen } from './screens/preregister-screen';
 import { PreregisteredScreen } from './screens/preregistered-screen';
 import { RedScreen } from './screens/red-screen';
+import { ReportScreen } from './screens/report-screen';
 import { SearchScreen } from './screens/search-screen';
 import { YellowScreen } from './screens/yellow-screen';
 import { DownloadScreen } from './screens/download-screen';
@@ -40,6 +41,7 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F09: YellowScreen,
 	F09b: YellowScreen,
 	F10: RedScreen,
+	F11: ReportScreen,
 	F12: PreregisterScreen,
 	F13: PreregisteredScreen,
 	F14: VerifyScreen,

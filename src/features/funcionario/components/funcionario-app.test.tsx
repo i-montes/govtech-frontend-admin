@@ -429,3 +429,64 @@ describe('verificar, registrar y comprobante', () => {
 		expect(useFuncionarioStore.getState().screen).toBe('F14');
 	});
 });
+
+describe('reportar un error', () => {
+	async function openReportFromRed(user: User) {
+		await openAt('#F07');
+		await user.type(screen.getByLabelText('Número de documento'), '1130443310');
+		await user.click(screen.getByRole('button', { name: 'Consultar' }));
+		await user.click(await screen.findByRole('button', { name: 'Reportar un error' }));
+		await screen.findByRole('heading', { name: 'Reportar un error' });
+	}
+
+	test('desde el rojo muestra el apoyo que lo causó y exige elegir qué pasó', async () => {
+		const user = userEvent.setup();
+		await openReportFromRed(user);
+
+		expect(screen.getByText('Cédula ···· 3310 · Mar** L***')).toBeInTheDocument();
+		expect(screen.getByText('Ya recibió: Mercado · Alcaldía de Cali · 3 dic')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+		expect(await screen.findByText('Elige qué pasó')).toBeInTheDocument();
+		expect(window.location.hash).toBe('#F11');
+	});
+
+	test('"Otro motivo" pide la nota; enviado vuelve a la jornada con el aviso, una sola vez', async () => {
+		const user = userEvent.setup();
+		await openReportFromRed(user);
+
+		await user.click(screen.getByRole('radio', { name: 'Otro motivo' }));
+		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+		expect(await screen.findByText('Cuéntanos el motivo en pocas palabras')).toBeInTheDocument();
+
+		await user.type(screen.getByLabelText('Nota'), 'El nombre no coincide con la cédula');
+		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+
+		expect(await screen.findByText('Reporte enviado. Se abrió un caso para el admin y la veeduría.')).toBeInTheDocument();
+		expect(window.location.hash).toBe('#F06');
+
+		await user.click(screen.getByRole('button', { name: /Nueva entrega/ }));
+		await user.click(await screen.findByRole('button', { name: 'Jornada' }));
+		await screen.findByRole('heading', { name: /Hoy entregas/ });
+		expect(screen.queryByText('Reporte enviado. Se abrió un caso para el admin y la veeduría.')).not.toBeInTheDocument();
+	});
+
+	test('con un motivo de la lista la nota es opcional', async () => {
+		const user = userEvent.setup();
+		await openReportFromRed(user);
+
+		await user.click(screen.getByRole('radio', { name: 'Dice que no recibió ese apoyo' }));
+		expect(screen.getByLabelText('Nota (opcional)')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+
+		expect(await screen.findByText('Reporte enviado. Se abrió un caso para el admin y la veeduría.')).toBeInTheDocument();
+	});
+
+	test('desde el amarillo también se puede reportar', async () => {
+		const user = userEvent.setup();
+		await openAt('#F09');
+		await user.click(screen.getByRole('button', { name: 'Reportar un error en los datos' }));
+
+		expect(await screen.findByText('Ya recibió: Kit de trabajo · Privado · 5 dic')).toBeInTheDocument();
+	});
+});

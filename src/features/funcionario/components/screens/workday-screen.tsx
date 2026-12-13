@@ -1,6 +1,9 @@
 import { Plus } from 'lucide-react';
 
+import { useEffect } from 'react';
+
 import { Button } from '@/components/veridia/button';
+import { Callout } from '@/components/veridia/callout';
 import { HeroCard, HeroKicker } from '@/components/veridia/hero-card';
 import { StatusIcon, type Status } from '@/components/veridia/status-icon';
 import { cn } from '@/lib/utils';
@@ -22,11 +25,16 @@ function twoDigits(value: number): string {
 /** F06 · Inicio de jornada. */
 export function WorkdayScreen() {
 	const deliveriesToday = useFuncionarioStore((s) => s.deliveriesToday);
+	const notice = useFuncionarioStore((s) => s.notice);
+	const clearNotice = useFuncionarioStore((s) => s.clearNotice);
 	const pendingCount = useFuncionarioStore((s) => s.pending.length);
 	const yellowUsed = useFuncionarioStore((s) => s.yellowUsed);
 	const navigate = useFuncionarioStore((s) => s.navigate);
 	const lock = useFuncionarioStore((s) => s.lock);
 	const { point, yellowCap } = getWorkday();
+
+	// El aviso se ve una vez: se borra al salir de la jornada.
+	useEffect(() => clearNotice, [clearNotice]);
 	const support = getTodaySupport();
 
 	return (
@@ -42,6 +50,11 @@ export function WorkdayScreen() {
 				{point.name} · {point.entity}
 			</span>
 			<h1 className="text-title">Hoy entregas: {support.name}</h1>
+			{notice && (
+				<Callout variant="info">
+					<span role="status">{notice}</span>
+				</Callout>
+			)}
 
 			<HeroCard onClick={() => navigate('F07')} className="flex-row items-center justify-between py-5.5 pr-5.5">
 				<span className="flex flex-col gap-0.5">

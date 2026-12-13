@@ -86,6 +86,8 @@ export interface FuncionarioState {
 	yellowUsed: number;
 	pending: PendingDelivery[];
 	lastReceipt: Receipt | null;
+	/** Aviso de una sola vez en la jornada (por ejemplo, "Reporte enviado"). */
+	notice: string | null;
 
 	/** `replace`: no deja la pantalla actual en el historial (errores, pasos que no se repiten). */
 	navigate: (screen: ScreenId, options?: { replace?: boolean }) => void;
@@ -113,6 +115,9 @@ export interface FuncionarioState {
 	registerDelivery: (delivery: DeliveryInput) => void;
 
 	/** Rellena el estado para entrar por enlace directo (`/app#F09`). Solo demo. */
+	showNotice: (notice: string) => void;
+	clearNotice: () => void;
+
 	hydrate: (partial: Partial<FuncionarioState>) => void;
 }
 
@@ -157,6 +162,7 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 	yellowUsed: 0,
 	pending: [],
 	lastReceipt: null,
+	notice: null,
 
 	navigate: (screen, options) =>
 		set((state) =>
@@ -225,6 +231,9 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 				: state.pending,
 		}));
 	},
+
+	showNotice: (notice) => set({ notice }),
+	clearNotice: () => set({ notice: null }),
 
 	hydrate: (partial) => set(partial),
 }));

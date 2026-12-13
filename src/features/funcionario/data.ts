@@ -184,3 +184,11 @@ export function recordDelivery(entryKey: string) {
 		...entry.received,
 	];
 }
+
+/**
+ * Envía el reporte de un error en los datos (F11). Abre un caso para el admin y
+ * la veeduría. Pendiente backend: la API del operador aún no tiene esta ruta.
+ */
+export async function sendReport(_input: { entryKey: string; reason: string; note: string }): Promise<'sent'> {
+	return 'sent';
+}
