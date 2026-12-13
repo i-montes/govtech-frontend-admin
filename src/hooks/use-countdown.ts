@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
 
-/** Segundos que faltan desde `initialSeconds` hasta 0, bajando cada segundo. */
-export function useCountdown(initialSeconds: number): number {
-	const [seconds, setSeconds] = useState(initialSeconds);
+function secondsUntil(endsAt: number): number {
+	return Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+}
+
+/** Segundos que faltan hasta `endsAt` (ms desde epoch), actualizados cada segundo. */
+export function useCountdown(endsAt: number): number {
+	const [seconds, setSeconds] = useState(() => secondsUntil(endsAt));
 
 	useEffect(() => {
-		setSeconds(initialSeconds);
-		if (initialSeconds <= 0) return;
-		const endsAt = Date.now() + initialSeconds * 1000;
+		setSeconds(secondsUntil(endsAt));
+		if (secondsUntil(endsAt) === 0) return;
 		// Se calcula contra la hora de fin para no acumular retraso si el navegador frena el intervalo.
 		const id = window.setInterval(() => {
-			const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+			const left = secondsUntil(endsAt);
 			setSeconds(left);
 			if (left === 0) window.clearInterval(id);
 		}, 1000);
 		return () => window.clearInterval(id);
-	}, [initialSeconds]);
+	}, [endsAt]);
 
 	return seconds;
 }

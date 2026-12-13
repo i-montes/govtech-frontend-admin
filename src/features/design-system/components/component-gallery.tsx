@@ -101,7 +101,8 @@ export function ComponentGallery() {
 	const [code, setCode] = useState('');
 	const [errorCode, setErrorCode] = useState('48');
 	const [reason, setReason] = useState<(typeof yellowReasons)[number]['value'] | null>('id-checked');
-	const countdown = useCountdown(299);
+	const [countdownEndsAt] = useState(() => Date.now() + 299_000);
+	const countdown = useCountdown(countdownEndsAt);
 
 	return (
 		<div className="flex flex-col gap-10">

@@ -2,11 +2,15 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+/** `04:59` o, desde una hora, `1:59:59` (como en F14b). */
 function formatSeconds(total: number): string {
 	const safe = Math.max(0, Math.floor(total));
-	const minutes = Math.floor(safe / 60);
-	const seconds = safe % 60;
-	return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+	const hours = Math.floor(safe / 3600);
+	const minutes = Math.floor((safe % 3600) / 60);
+	const seconds = String(safe % 60).padStart(2, '0');
+	return hours > 0
+		? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
+		: `${String(minutes).padStart(2, '0')}:${seconds}`;
 }
 
 interface TimerProps {

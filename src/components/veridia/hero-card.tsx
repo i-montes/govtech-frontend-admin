@@ -16,14 +16,24 @@ function HeroTexture() {
 
 interface HeroCardProps {
 	children: ReactNode;
-	/** Si se da, toda la tarjeta es un enlace (p. ej. "Nueva entrega" en la jornada). */
+	/** Si se da, toda la tarjeta es un enlace. */
 	href?: string;
+	/** Si se da, toda la tarjeta es un botón (p. ej. "Nueva entrega" en la jornada). */
+	onClick?: () => void;
 	className?: string;
 }
 
 /** Tarjeta oscura en degradado. Una por pantalla y nunca para estados (eso es StatusCard). */
-export function HeroCard({ children, href, className }: HeroCardProps) {
+export function HeroCard({ children, href, onClick, className }: HeroCardProps) {
 	const classes = cn(heroSurface, 'flex flex-col gap-1 rounded-lg px-6 py-5 shadow-float', className);
+	if (onClick) {
+		return (
+			<button type="button" onClick={onClick} className={cn(classes, 'text-left')}>
+				<HeroTexture />
+				{children}
+			</button>
+		);
+	}
 	if (href) {
 		return (
 			<a href={href} className={cn(classes, 'no-underline')}>

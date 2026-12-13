@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { FuncionarioApp } from '@/features/funcionario/components/funcionario-app';
+---
+
+<BaseLayout title="App del funcionario">
+	<FuncionarioApp client:only="react" />
+</BaseLayout>
