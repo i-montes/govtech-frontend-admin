@@ -1,6 +1,7 @@
 import { people, unknownDocument } from '@/mocks/people';
+import { maskPhone } from '@/lib/mask';
 import { workday } from '@/mocks/workday';
-import { LOGIN_CODE_TTL_SECONDS, LOGIN_LOCK_SECONDS } from './auth';
+import { LOGIN_CODE_TTL_SECONDS, MAX_ATTEMPTS, setSession, type CodeRequest } from './auth';
 import type { LoginInput, SearchInput } from './schemas';
 import type { ScreenId } from './screens';
 import { MERCHANT_LOCK_SECONDS, useFuncionarioStore, type FuncionarioState, type PendingDelivery } from './store';
@@ -13,15 +14,23 @@ import { MERCHANT_LOCK_SECONDS, useFuncionarioStore, type FuncionarioState, type
 /** PIN que queda creado al entrar por enlace directo a una pantalla con sesión. */
 export const DEMO_PIN = '1234';
 
+/** Sesión que simula haber verificado el código, para los enlaces directos. */
+const demoSession = {
+	token: 'vso_demo',
+	expiresAt: Date.now() + 8 * 60 * 60 * 1000,
+	user: { name: workday.officer.fullName, entity: workday.point.entity },
+	workdayId: 'jornada-demo',
+};
+
 const officerLogin: LoginInput = {
-	documentType: 'cc',
+	documentType: 'CC',
 	documentNumber: workday.officer.documentNumber,
 	issueDate: workday.officer.issueDate,
 };
 
 function lookupOf(documentNumber: string): SearchInput {
 	const person = people.find((p) => p.documentNumber === documentNumber);
-	return { documentType: person?.documentType ?? 'cc', documentNumber };
+	return { documentType: person?.documentType ?? 'CC', documentNumber };
 }
 
 const green = lookupOf('1012344567');
@@ -40,17 +49,29 @@ function seconds(n: number): number {
 	return Date.now() + n * 1000;
 }
 
-const session = { login: officerLogin, pin: DEMO_PIN, sessionStarted: true, yellowUsed: 1 };
+function codeRequest(secondsLeft: number): CodeRequest {
+	return {
+		requestId: 'demo-solicitud',
+		maskedPhone: maskPhone(workday.officer.phone),
+		channel: 'whatsapp',
+		expiresAt: seconds(secondsLeft),
+		maxAttempts: MAX_ATTEMPTS,
+	};
+}
+
+const signedIn = { login: officerLogin, authenticated: true };
+const session = { ...signedIn, pin: DEMO_PIN, sessionStarted: true, yellowUsed: 1 };
 
 const seeds: Record<ScreenId, () => Partial<FuncionarioState>> = {
 	F01: () => ({}),
-	F02: () => ({ login: officerLogin, codeExpiresAt: seconds(LOGIN_CODE_TTL_SECONDS - 1) }),
-	F02b: () => ({ login: officerLogin, loginAttempts: 1, codeExpiresAt: seconds(192) }),
-	F02c: () => ({ loginLockedUntil: seconds(LOGIN_LOCK_SECONDS - 1) }),
-	F04: () => ({ login: officerLogin }),
+	F02: () => ({ login: officerLogin, codeRequest: codeRequest(LOGIN_CODE_TTL_SECONDS - 1) }),
+	F02b: () => ({ login: officerLogin, codeRequest: codeRequest(192), attemptsLeft: MAX_ATTEMPTS - 1 }),
+	F02c: () => ({ login: officerLogin, rateLimitedUntil: seconds(59) }),
+	F03: () => ({ login: officerLogin }),
+	F04: () => signedIn,
 	F04b: () => ({ ...session, lockedFrom: 'F06' }),
 	F04c: () => ({ ...session, pin: null, pinAttempts: 3 }),
-	F05: () => ({ login: officerLogin, pin: DEMO_PIN }),
+	F05: () => ({ ...signedIn, pin: DEMO_PIN }),
 	F06: () => session,
 	F07: () => session,
 	F08: () => ({ ...session, lookup: green }),
@@ -77,5 +98,7 @@ const seeds: Record<ScreenId, () => Partial<FuncionarioState>> = {
 /** Deja el store como si se hubiera llegado a `screen` recorriendo el flujo. */
 export function seedScreen(screen: ScreenId) {
 	const { hydrate } = useFuncionarioStore.getState();
-	hydrate({ ...seeds[screen](), screen, depth: 0, navMode: 'replace' });
+	const seed = seeds[screen]();
+	if (seed.authenticated) setSession(demoSession);
+	hydrate({ ...seed, screen, depth: 0, navMode: 'replace' });
 }

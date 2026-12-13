@@ -4,6 +4,8 @@ export const screenIds = [
 	'F02',
 	'F02b',
 	'F02c',
+	/** No está en el diseño: celular pendiente de aprobación (API `202 pendiente_aprobacion`). */
+	'F03',
 	'F04',
 	'F04b',
 	'F04c',
@@ -33,4 +35,4 @@ export function isScreenId(value: string): value is ScreenId {
 }
 
 /** Pantallas que no exigen sesión iniciada. */
-export const publicScreens: ReadonlyArray<ScreenId> = ['F01', 'F02', 'F02b', 'F02c'];
+export const publicScreens: ReadonlyArray<ScreenId> = ['F01', 'F02', 'F02b', 'F02c', 'F03'];

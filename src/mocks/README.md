@@ -4,12 +4,19 @@ Estos datos reemplazan los recuadros "Prototipo" del diseño. Solo se usan hasta
 
 ## Inicio de sesión del funcionario
 
-Cualquier documento (solo números, 5 a 12 dígitos) y cualquier fecha de expedición pasada sirven. Lo que decide es el código:
+Imita la API del backend (`docs/api.md`, "App del operador"). Cualquier documento válido y cualquier fecha de expedición pasada sirven:
 
-| Código que llega al celular | Resultado |
+- Cédula: solo números, de 3 a 20 dígitos.
+- PPT y pasaporte: de 3 a 20 letras o números.
+
+Lo que decide es el código:
+
+| Código o documento | Resultado |
 |---|---|
-| `1234` | Entra (F04 crear PIN) |
-| Cualquier otro | F02b "Datos incorrectos"; al tercer intento, F02c (bloqueo de 3 minutos) |
+| Código `1234` | Entra (F04 crear PIN) |
+| Cualquier otro código | F02b "Datos incorrectos". Al tercer intento el código ya no sirve: vuelve a F01 con un aviso y se pide otro |
+| Documento `22222222` con código `1234` | F03 "Este celular espera aprobación" (pantalla que no está en el diseño) |
+| Más de 5 pedidos o verificaciones en un minuto | F02c "Demasiados intentos": espera de 60 segundos |
 
 El PIN es el que se crea en F04. Al entrar por enlace directo a una pantalla con sesión, el PIN es `1234`.
 

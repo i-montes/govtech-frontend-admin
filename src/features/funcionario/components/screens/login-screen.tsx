@@ -3,34 +3,28 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Button } from '@/components/veridia/button';
 import { TextField } from '@/components/veridia/field';
+import { Callout } from '@/components/veridia/callout';
 import { HeroCard, HeroTitle } from '@/components/veridia/hero-card';
 import { Segmented } from '@/components/veridia/segmented';
-import { officerAuth } from '../../auth';
 import { documentTypes, loginSchema, todayIso, type LoginInput } from '../../schemas';
 import { useFuncionarioStore } from '../../store';
+import { useRequestCode } from '../../use-request-code';
 import { ScreenFrame } from '../screen-frame';
 
 /** F01 · Inicio de sesión: documento y fecha. */
 export function LoginScreen() {
 	const previous = useFuncionarioStore((s) => s.login);
-	const lockedUntil = useFuncionarioStore((s) => s.loginLockedUntil);
-	const startLogin = useFuncionarioStore((s) => s.startLogin);
-	const navigate = useFuncionarioStore((s) => s.navigate);
+	const notice = useFuncionarioStore((s) => s.loginNotice);
+	const requestCode = useRequestCode();
 
 	const form = useForm<LoginInput>({
 		resolver: zodResolver(loginSchema),
-		defaultValues: previous ?? { documentType: 'cc', documentNumber: '', issueDate: '' },
+		defaultValues: previous ?? { documentType: 'CC', documentNumber: '', issueDate: '' },
 	});
 	const { errors, isSubmitting } = form.formState;
 
 	async function onSubmit(values: LoginInput) {
-		if (lockedUntil > Date.now()) {
-			navigate('F02c');
-			return;
-		}
-		await officerAuth.requestCode(values);
-		startLogin(values);
-		navigate('F02');
+		await requestCode(values);
 	}
 
 	return (
@@ -47,6 +41,10 @@ export function LoginScreen() {
 					Sin contraseña: te enviamos un código al celular que registró tu entidad.
 				</p>
 			</HeroCard>
+
+			{notice === 'code-dead' && (
+				<Callout variant="info">El código ya no sirve. Revisa tus datos y pide uno nuevo.</Callout>
+			)}
 
 			<form id="login-form" noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
 				<fieldset className="flex flex-col gap-2">

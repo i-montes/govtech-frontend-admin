@@ -14,7 +14,7 @@ const table: CompatibilityTable = {
 
 function person(overrides: Partial<Person> = {}): Person {
 	return {
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '1012344567',
 		fullName: 'María López',
 		phone: '3001234567',

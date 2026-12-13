@@ -5,6 +5,7 @@ import { CodeInput } from '@/components/veridia/code-input';
 import { MAX_ATTEMPTS } from '../../auth';
 import { getWorkday } from '../../data';
 import { useFuncionarioStore } from '../../store';
+import { useRequestCode } from '../../use-request-code';
 import { InfoCard } from '../info-card';
 import { ScreenFrame } from '../screen-frame';
 
@@ -15,7 +16,7 @@ export function PinUnlockScreen() {
 	const login = useFuncionarioStore((s) => s.login);
 	const failPin = useFuncionarioStore((s) => s.failPin);
 	const unlock = useFuncionarioStore((s) => s.unlock);
-	const startLogin = useFuncionarioStore((s) => s.startLogin);
+	const requestCode = useRequestCode();
 	const navigate = useFuncionarioStore((s) => s.navigate);
 	const { officer, point, endsAt } = getWorkday();
 
@@ -31,10 +32,10 @@ export function PinUnlockScreen() {
 		if (failPin() === 'locked') navigate('F04c', { replace: true });
 	}
 
-	function forgotPin() {
+	async function forgotPin() {
 		// Recuperar el PIN exige un código nuevo al celular registrado (F02 → F04).
-		if (login) startLogin(login);
-		navigate(login ? 'F02' : 'F01', { replace: true });
+		if (login) await requestCode(login, { replace: true });
+		else navigate('F01', { replace: true });
 	}
 
 	return (

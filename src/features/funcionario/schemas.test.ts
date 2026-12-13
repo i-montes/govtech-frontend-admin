@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { loginSchema, todayIso } from './schemas';
 
-const valid = { documentType: 'cc', documentNumber: '1098765432', issueDate: '2010-03-15' } as const;
+const valid = { documentType: 'CC', documentNumber: '1098765432', issueDate: '2010-03-15' } as const;
 
 function messages(input: unknown): string[] {
 	const result = loginSchema.safeParse(input);
@@ -19,12 +19,27 @@ describe('loginSchema', () => {
 		expect(loginSchema.parse({ ...valid, documentNumber: ' 52880921 ' }).documentNumber).toBe('52880921');
 	});
 
-	test.each(['1234', '1234567890123', '10987-654', 'abcde', ''])('rechaza el documento "%s"', (documentNumber) => {
-		expect(messages({ ...valid, documentNumber })).toEqual(['Solo números, entre 5 y 12 dígitos']);
+	test.each(['12', '123456789012345678901', '10987-654', 'AB123', ''])('en cédula rechaza "%s"', (documentNumber) => {
+		expect(messages({ ...valid, documentNumber })).toEqual(['Solo números, entre 3 y 20 dígitos']);
 	});
 
-	test.each(['12345', '123456789012'])('acepta el documento de longitud límite "%s"', (documentNumber) => {
+	test.each(['123', '12345678901234567890'])('en cédula acepta la longitud límite "%s"', (documentNumber) => {
 		expect(messages({ ...valid, documentNumber })).toEqual([]);
+	});
+
+	test.each(['PPT', 'PA'] as const)('en %s acepta letras y números y los pasa a mayúsculas', (documentType) => {
+		expect(loginSchema.parse({ ...valid, documentType, documentNumber: ' ab12345 ' }).documentNumber).toBe('AB12345');
+		expect(messages({ ...valid, documentType, documentNumber: 'AB-123' })).toEqual([
+			'Entre 3 y 20 letras o números, sin espacios',
+		]);
+		expect(messages({ ...valid, documentType, documentNumber: 'AB' })).toHaveLength(1);
+	});
+
+	test('muestra el error del documento y el de la fecha a la vez', () => {
+		expect(messages({ ...valid, documentNumber: '', issueDate: '' })).toEqual([
+			'Elige la fecha de expedición',
+			'Solo números, entre 3 y 20 dígitos',
+		]);
 	});
 
 	test('pide la fecha si está vacía o mal formada', () => {
@@ -43,6 +58,6 @@ describe('loginSchema', () => {
 	});
 
 	test('rechaza un tipo de documento desconocido', () => {
-		expect(loginSchema.safeParse({ ...valid, documentType: 'ti' }).success).toBe(false);
+		expect(loginSchema.safeParse({ ...valid, documentType: 'TI' }).success).toBe(false);
 	});
 });

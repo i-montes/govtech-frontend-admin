@@ -5,22 +5,26 @@ import { useCountdown } from '@/hooks/use-countdown';
 import { useFuncionarioStore } from '../../store';
 import { ScreenFrame } from '../screen-frame';
 
-/** F02c · Bloqueo temporal tras 3 intentos. */
+/**
+ * F02c · Espera obligatoria. El backend no bloquea por códigos errados (el código
+ * muere y se pide otro); bloquea 60 s si se piden o verifican más de 5 códigos
+ * por minuto (`429 limite_sesion`).
+ */
 export function LoginLockedScreen() {
-	const lockedUntil = useFuncionarioStore((s) => s.loginLockedUntil);
+	const rateLimitedUntil = useFuncionarioStore((s) => s.rateLimitedUntil);
 	const navigate = useFuncionarioStore((s) => s.navigate);
-	const secondsLeft = useCountdown(lockedUntil);
+	const secondsLeft = useCountdown(rateLimitedUntil);
 
 	return (
 		<ScreenFrame
 			footer={
-				<Button block onClick={() => navigate('F01', { replace: true })}>
+				<Button block onClick={() => navigate('F01', { replace: true })} disabled={secondsLeft > 0}>
 					Volver al inicio
 				</Button>
 			}
 		>
-			<StatusCard status="stop" kicker="BLOQUEADO" title="Fallaste 3 veces">
-				Por seguridad tu usuario quedó bloqueado por un tiempo.
+			<StatusCard status="stop" kicker="ESPERA" title="Demasiados intentos">
+				Por seguridad espera un momento antes de pedir otro código.
 			</StatusCard>
 			<Timer label="Podrás intentar de nuevo en" seconds={secondsLeft} />
 			<p className="text-help text-text-muted">

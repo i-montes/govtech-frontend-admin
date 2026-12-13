@@ -2,7 +2,7 @@
 export const workday = {
 	officer: {
 		fullName: 'Nombre Apellido',
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '1098765432',
 		issueDate: '2010-03-15',
 		phone: '3104564521',
@@ -24,4 +24,10 @@ export const workday = {
 export const demoCodes = {
 	login: '1234',
 	merchant: '2580',
+} as const;
+
+/** Documentos con un comportamiento especial en la demo. */
+export const demoDocuments = {
+	/** Con este documento el código es válido pero el celular queda pendiente de aprobación (F03). */
+	pendingDevice: '22222222',
 } as const;

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { LOGIN_CODE_TTL_SECONDS, LOGIN_LOCK_SECONDS, MAX_ATTEMPTS } from './auth';
+import { MAX_ATTEMPTS, type CodeRequest } from './auth';
 import type { LoginInput, SearchInput } from './schemas';
 import type { ScreenId } from './screens';
 
@@ -44,10 +44,17 @@ export interface FuncionarioState {
 	/** Pantalla en la que estaba al bloquearse la app (F04b vuelve ahí). */
 	lockedFrom: ScreenId | null;
 
+	/** Datos del último pedido de código, para rellenar F01 y pedir otro. */
 	login: LoginInput | null;
-	loginAttempts: number;
-	codeExpiresAt: number;
-	loginLockedUntil: number;
+	codeRequest: CodeRequest | null;
+	/** `intentos_restantes` del código actual, según el servidor. */
+	attemptsLeft: number;
+	/** `limite_sesion`: hasta cuándo esperar antes de pedir o verificar otro código (F02c). */
+	rateLimitedUntil: number;
+	/** Aviso en F01 cuando el código murió tras 3 intentos. */
+	loginNotice: 'code-dead' | null;
+	/** Hay sesión del servidor (token `vso_` en memoria, ver auth.ts). */
+	authenticated: boolean;
 
 	pin: string | null;
 	pinAttempts: number;
@@ -68,9 +75,11 @@ export interface FuncionarioState {
 	/** Llamado por el router cuando cambia el hash (atrás/adelante del navegador). */
 	syncFromHistory: (screen: ScreenId, depth: number) => void;
 
-	startLogin: (input: LoginInput) => void;
-	failLoginCode: () => 'retry' | 'locked';
-	completeLogin: () => void;
+	codeSent: (input: LoginInput, request: CodeRequest) => void;
+	/** Devuelve 'dead' si ya no quedan intentos: hay que volver a F01. */
+	codeRejected: (attemptsLeft: number) => 'retry' | 'dead';
+	rateLimit: (retryAfterSeconds: number) => void;
+	signedIn: () => void;
 
 	setPin: (pin: string) => void;
 	failPin: () => 'retry' | 'locked';
@@ -109,9 +118,11 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 	lockedFrom: null,
 
 	login: null,
-	loginAttempts: 0,
-	codeExpiresAt: 0,
-	loginLockedUntil: 0,
+	codeRequest: null,
+	attemptsLeft: MAX_ATTEMPTS,
+	rateLimitedUntil: 0,
+	loginNotice: null,
+	authenticated: false,
 
 	pin: null,
 	pinAttempts: 0,
@@ -135,18 +146,18 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 		),
 	syncFromHistory: (screen, depth) => set({ screen, depth, navMode: 'replace' }),
 
-	startLogin: (input) =>
-		set({ login: input, loginAttempts: 0, codeExpiresAt: secondsFromNow(LOGIN_CODE_TTL_SECONDS) }),
-	failLoginCode: () => {
-		const attempts = get().loginAttempts + 1;
-		if (attempts >= MAX_ATTEMPTS) {
-			set({ loginAttempts: 0, login: null, loginLockedUntil: secondsFromNow(LOGIN_LOCK_SECONDS) });
-			return 'locked';
+	codeSent: (input, request) =>
+		set({ login: input, codeRequest: request, attemptsLeft: request.maxAttempts, loginNotice: null }),
+	codeRejected: (attemptsLeft) => {
+		if (attemptsLeft <= 0) {
+			set({ codeRequest: null, attemptsLeft: MAX_ATTEMPTS, loginNotice: 'code-dead' });
+			return 'dead';
 		}
-		set({ loginAttempts: attempts });
+		set({ attemptsLeft });
 		return 'retry';
 	},
-	completeLogin: () => set({ loginAttempts: 0 }),
+	rateLimit: (retryAfterSeconds) => set({ rateLimitedUntil: secondsFromNow(retryAfterSeconds) }),
+	signedIn: () => set({ authenticated: true, codeRequest: null, attemptsLeft: MAX_ATTEMPTS, loginNotice: null }),
 
 	setPin: (pin) => set({ pin, pinAttempts: 0 }),
 	failPin: () => {

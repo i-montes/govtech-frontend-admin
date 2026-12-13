@@ -4,6 +4,7 @@ import { seedScreen } from '../demo';
 import { isScreenId, publicScreens, type ScreenId } from '../screens';
 import { useFuncionarioStore } from '../store';
 import { useAutoLock } from '../use-auto-lock';
+import { DevicePendingScreen } from './screens/device-pending-screen';
 import { DownloadScreen } from './screens/download-screen';
 import { LoginCodeScreen } from './screens/login-code-screen';
 import { LoginLockedScreen } from './screens/login-locked-screen';
@@ -18,6 +19,7 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F02: LoginCodeScreen,
 	F02b: LoginCodeScreen,
 	F02c: LoginLockedScreen,
+	F03: DevicePendingScreen,
 	F04: PinCreateScreen,
 	F04b: PinUnlockScreen,
 	F04c: PinLockedScreen,
@@ -44,7 +46,7 @@ export function FuncionarioApp() {
 	const screen = useFuncionarioStore((s) => s.screen);
 	const depth = useFuncionarioStore((s) => s.depth);
 	const navMode = useFuncionarioStore((s) => s.navMode);
-	const hasLogin = useFuncionarioStore((s) => s.login !== null);
+	const authenticated = useFuncionarioStore((s) => s.authenticated);
 	const navigate = useFuncionarioStore((s) => s.navigate);
 	const syncFromHistory = useFuncionarioStore((s) => s.syncFromHistory);
 	const [ready, setReady] = useState(false);
@@ -76,10 +78,10 @@ export function FuncionarioApp() {
 		return () => window.removeEventListener('popstate', onPopState);
 	}, [syncFromHistory]);
 
-	// Barrera de UX: sin datos de inicio de sesión solo se ven las pantallas públicas.
+	// Barrera de UX: sin sesión solo se ven las pantallas públicas. El backend valida el token en cada petición.
 	useEffect(() => {
-		if (ready && !hasLogin && !publicScreens.includes(screen)) navigate('F01', { replace: true });
-	}, [ready, hasLogin, screen, navigate]);
+		if (ready && !authenticated && !publicScreens.includes(screen)) navigate('F01', { replace: true });
+	}, [ready, authenticated, screen, navigate]);
 
 	if (!ready) return null;
 	const Screen = screens[screen];

@@ -7,7 +7,7 @@ import type { Person } from '@/features/funcionario/schemas';
 export const people: ReadonlyArray<Person> = [
 	{
 		// Verde (F08): recibió un apoyo compatible con Mercado.
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '1012344567',
 		fullName: 'María López',
 		phone: '3001234521',
@@ -16,7 +16,7 @@ export const people: ReadonlyArray<Person> = [
 	},
 	{
 		// Amarillo por compatibilidad (F09): no hay regla entre Kit de trabajo y Mercado.
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '52880921',
 		fullName: 'Marta Lozano',
 		phone: '3157704521',
@@ -25,7 +25,7 @@ export const people: ReadonlyArray<Person> = [
 	},
 	{
 		// Amarillo por identidad (F09b): Temis duda de la identidad.
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '1144031290',
 		fullName: 'Mariana Luna',
 		phone: '3209914521',
@@ -34,7 +34,7 @@ export const people: ReadonlyArray<Person> = [
 	},
 	{
 		// Rojo, el caso de la demo (F10): ya recibió Mercado.
-		documentType: 'cc',
+		documentType: 'CC',
 		documentNumber: '1130443310',
 		fullName: 'Marcela Lara',
 		phone: '3012284521',

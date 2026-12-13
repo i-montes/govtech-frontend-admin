@@ -5,44 +5,57 @@ import { CodeInput } from '@/components/veridia/code-input';
 import { StatusCard } from '@/components/veridia/status-card';
 import { Timer } from '@/components/veridia/timer';
 import { useCountdown } from '@/hooks/use-countdown';
-import { maskPhone } from '@/lib/mask';
-import { MAX_ATTEMPTS, officerAuth } from '../../auth';
-import { getWorkday } from '../../data';
+import { getDeviceId, officerAuth, setSession } from '../../auth';
 import { useFuncionarioStore } from '../../store';
 import { InfoCard } from '../info-card';
 import { ScreenFrame } from '../screen-frame';
 
+const channelLabel = { whatsapp: 'Por WhatsApp', sms: 'Por SMS' } as const;
+
 /** F02 · Código al celular registrado. Con intentos fallidos se ve como F02b. */
 export function LoginCodeScreen() {
-	const login = useFuncionarioStore((s) => s.login);
-	const attempts = useFuncionarioStore((s) => s.loginAttempts);
-	const codeExpiresAt = useFuncionarioStore((s) => s.codeExpiresAt);
+	const request = useFuncionarioStore((s) => s.codeRequest);
+	const attemptsLeft = useFuncionarioStore((s) => s.attemptsLeft);
 	const pin = useFuncionarioStore((s) => s.pin);
 	const sessionStarted = useFuncionarioStore((s) => s.sessionStarted);
-	const failLoginCode = useFuncionarioStore((s) => s.failLoginCode);
-	const completeLogin = useFuncionarioStore((s) => s.completeLogin);
+	const codeRejected = useFuncionarioStore((s) => s.codeRejected);
+	const rateLimit = useFuncionarioStore((s) => s.rateLimit);
+	const signedIn = useFuncionarioStore((s) => s.signedIn);
 	const navigate = useFuncionarioStore((s) => s.navigate);
 
 	const [code, setCode] = useState('');
 	const [verifying, setVerifying] = useState(false);
-	const secondsLeft = useCountdown(codeExpiresAt);
-	const hasError = attempts > 0;
+	const secondsLeft = useCountdown(request?.expiresAt ?? 0);
+
+	const maxAttempts = request?.maxAttempts ?? 3;
+	const attempt = maxAttempts - attemptsLeft + 1;
+	const hasError = attempt > 1;
 
 	async function verify() {
-		if (!login || code.length < 4) return;
+		if (!request || code.length < 4) return;
 		setVerifying(true);
-		// Un código vencido cuenta como intento fallido, igual que uno equivocado.
-		const result = secondsLeft === 0 ? 'invalid' : await officerAuth.verifyCode(login, code);
+		const result = await officerAuth.verifyCode({ requestId: request.requestId, code, deviceId: getDeviceId() });
 		setVerifying(false);
 		setCode('');
-		if (result === 'ok') {
-			completeLogin();
-			// Sin PIN (primer ingreso u olvido) se crea uno; si la jornada ya estaba abierta, se vuelve a ella.
-			navigate(pin && sessionStarted ? 'F06' : 'F04', { replace: true });
-			return;
+
+		switch (result.status) {
+			case 'ok':
+				setSession(result.session);
+				signedIn();
+				// Sin PIN (primer ingreso u olvido) se crea uno; si la jornada ya estaba abierta, se vuelve a ella.
+				navigate(pin && sessionStarted ? 'F06' : 'F04', { replace: true });
+				return;
+			case 'pending-approval':
+				navigate('F03', { replace: true });
+				return;
+			case 'rate-limited':
+				rateLimit(result.retryAfterSeconds);
+				navigate('F02c', { replace: true });
+				return;
+			case 'invalid':
+				// Con 0 intentos el código muere: se vuelve a F01 a pedir otro.
+				navigate(codeRejected(result.attemptsLeft) === 'dead' ? 'F01' : 'F02b', { replace: true });
 		}
-		const outcome = failLoginCode();
-		navigate(outcome === 'locked' ? 'F02c' : 'F02b', { replace: true });
 	}
 
 	const footer = (
@@ -67,7 +80,9 @@ export function LoginCodeScreen() {
 			) : (
 				<>
 					<h1 className="text-title">Ingresa el código</h1>
-					<InfoCard title={`Lo enviamos al celular ${maskPhone(getWorkday().officer.phone)}`}>Por WhatsApp o SMS</InfoCard>
+					{request && (
+						<InfoCard title={`Lo enviamos al celular ${request.maskedPhone}`}>{channelLabel[request.channel]}</InfoCard>
+					)}
 				</>
 			)}
 
@@ -76,12 +91,12 @@ export function LoginCodeScreen() {
 			<Timer
 				label="El código vence en"
 				seconds={secondsLeft}
-				help={hasError ? undefined : `Intento ${attempts + 1} de ${MAX_ATTEMPTS}`}
+				help={hasError ? undefined : `Intento ${attempt} de ${maxAttempts}`}
 			/>
 			{hasError && (
 				<p className="text-help text-text-muted">
-					Intento {attempts + 1} de {MAX_ATTEMPTS}. Por seguridad no decimos cuál dato falló. Al tercer intento la
-					cuenta se bloquea por un tiempo.
+					Intento {attempt} de {maxAttempts}. Por seguridad no decimos cuál dato falló. Si fallas el tercero, el código
+					deja de servir y pides uno nuevo.
 				</p>
 			)}
 		</ScreenFrame>

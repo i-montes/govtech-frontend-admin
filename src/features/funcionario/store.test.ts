@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { LOGIN_LOCK_SECONDS } from './auth';
+import type { CodeRequest } from './auth';
 import { MERCHANT_LOCK_SECONDS, useFuncionarioStore } from './store';
 
-const login = { documentType: 'cc', documentNumber: '1098765432', issueDate: '2010-03-15' } as const;
+const login = { documentType: 'CC', documentNumber: '1098765432', issueDate: '2010-03-15' } as const;
 const store = () => useFuncionarioStore.getState();
 
 beforeEach(() => {
@@ -22,21 +22,31 @@ describe('navegación', () => {
 });
 
 describe('código de inicio de sesión', () => {
-	test('el código vence en 5 minutos', () => {
-		store().startLogin(login);
-		expect(store().codeExpiresAt).toBe(Date.now() + 5 * 60 * 1000);
+	const request: CodeRequest = {
+		requestId: 'abc',
+		maskedPhone: '***4521',
+		channel: 'whatsapp',
+		expiresAt: 0,
+		maxAttempts: 3,
+	};
+
+	test('guarda la solicitud con los intentos del servidor y borra el aviso anterior', () => {
+		useFuncionarioStore.setState({ loginNotice: 'code-dead' });
+		store().codeSent(login, request);
+		expect(store()).toMatchObject({ login, codeRequest: request, attemptsLeft: 3, loginNotice: null });
 	});
 
-	test('al tercer fallo bloquea 3 minutos y olvida los datos', () => {
-		store().startLogin(login);
-		expect(store().failLoginCode()).toBe('retry');
-		expect(store().failLoginCode()).toBe('retry');
-		expect(store().failLoginCode()).toBe('locked');
+	test('sin intentos restantes el código muere y F01 muestra el aviso', () => {
+		store().codeSent(login, request);
+		expect(store().codeRejected(2)).toBe('retry');
+		expect(store().attemptsLeft).toBe(2);
+		expect(store().codeRejected(0)).toBe('dead');
+		expect(store()).toMatchObject({ codeRequest: null, loginNotice: 'code-dead', login });
+	});
 
-		expect(LOGIN_LOCK_SECONDS).toBe(180);
-		expect(store().loginLockedUntil).toBe(Date.now() + 180_000);
-		expect(store().login).toBeNull();
-		expect(store().loginAttempts).toBe(0);
+	test('el límite por minuto guarda hasta cuándo esperar', () => {
+		store().rateLimit(60);
+		expect(store().rateLimitedUntil).toBe(Date.now() + 60_000);
 	});
 });
 
