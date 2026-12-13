@@ -7,7 +7,8 @@ import { PageHeader } from '@/components/veridia/desktop-shell';
 import { SelectField, TextField } from '@/components/veridia/field';
 import { navigateTo } from '@/lib/navigation';
 import { AMOUNT_PER_PERSON, LIST_FILE } from '@/mocks/panel-payments';
-import { dayLabel, formatCount, formatMoney, listPayments, startPayment, type Payment } from '../payments';
+import { dayLabel, formatCount, formatMoney } from '../format';
+import { listPayments, startPayment, type Payment } from '../payments';
 
 export const PAYMENTS_PATH = '/panel/entidad/pagos';
 export const reviewPath = (id: string) => `${PAYMENTS_PATH}/revisar?pago=${id}`;

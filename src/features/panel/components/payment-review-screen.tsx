@@ -12,8 +12,6 @@ import { COMPATIBILITY_VERSION, greenSample } from '@/mocks/panel-payments';
 import {
 	confirmPayment,
 	decide,
-	formatCount,
-	formatMoney,
 	getPayment,
 	getReviewRows,
 	pendingDecisions,
@@ -21,6 +19,7 @@ import {
 	type Decision,
 	type Payment,
 } from '../payments';
+import { formatCount, formatMoney } from '../format';
 import { PAYMENTS_PATH, resultPath } from './payments-screen';
 
 type Tab = 'yellow' | 'red' | 'wallet' | 'green';

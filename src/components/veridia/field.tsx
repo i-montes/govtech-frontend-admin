@@ -3,6 +3,7 @@ import { ChevronDown, Search } from 'lucide-react';
 
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
 const controlClasses =
@@ -53,6 +54,30 @@ export function TextField({ label, help, error, id, className, ...props }: TextF
 				aria-invalid={Boolean(error) || undefined}
 				aria-describedby={error || help ? `${fieldId}-msg` : undefined}
 				className={controlClasses}
+				{...props}
+			/>
+		</FieldFrame>
+	);
+}
+
+interface TextAreaFieldProps extends Omit<ComponentProps<'textarea'>, 'id'> {
+	label: string;
+	help?: ReactNode;
+	error?: ReactNode;
+	id?: string;
+}
+
+/** Texto largo: motivos, notas de auditoría y respuestas del panel. */
+export function TextAreaField({ label, help, error, id, className, ...props }: TextAreaFieldProps) {
+	const autoId = useId();
+	const fieldId = id ?? autoId;
+	return (
+		<FieldFrame id={fieldId} label={label} help={help} error={error} className={className}>
+			<Textarea
+				id={fieldId}
+				aria-invalid={Boolean(error) || undefined}
+				aria-describedby={error || help ? `${fieldId}-msg` : undefined}
+				className={cn(controlClasses, 'h-auto min-h-24 py-3 md:text-body')}
 				{...props}
 			/>
 		</FieldFrame>

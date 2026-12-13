@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isoDay } from './format';
 import {
 	CONFIRMED_PERCENT,
 	FAILED_COUNT,
@@ -39,10 +40,6 @@ const stateSchema = z.object({ payments: z.array(paymentSchema) });
 
 const KEY = 'veridia-demo-pagos';
 
-function isoDay(date: Date) {
-	const pad = (n: number) => String(n).padStart(2, '0');
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
 
 function seed(now: Date): Payment[] {
 	return paymentsSeed.map((p) => ({
@@ -193,31 +190,4 @@ export function paymentResult(payment: Payment): PaymentResult {
 		withAlert: paidYellow.length,
 		rows,
 	};
-}
-
-/* ---------- Formato ---------- */
-
-const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-/** `hoy` o `9 dic`. */
-export function dayLabel(isoDate: string, now = new Date()) {
-	if (isoDate === isoDay(now)) return 'hoy';
-	const [, month, day] = isoDate.split('-').map(Number);
-	return `${day} ${months[(month ?? 1) - 1]}`;
-}
-
-/** `11:05`, hora de Colombia como la ve quien usa el panel. */
-export function timeLabel(iso: string) {
-	const date = new Date(iso);
-	return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
-}
-
-/** `1.284`. Intl en español no separa los miles de 4 cifras; el diseño sí. */
-export function formatCount(value: number) {
-	return String(Math.trunc(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-
-/** `$500.000` */
-export function formatMoney(value: number) {
-	return '$' + formatCount(value);
 }

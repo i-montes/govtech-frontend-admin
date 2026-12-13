@@ -5,7 +5,8 @@ import { DataTable } from '@/components/veridia/data-table';
 import { PageHeader } from '@/components/veridia/desktop-shell';
 import { Stat } from '@/components/veridia/stat';
 import { currentSearch, replaceWith } from '@/lib/navigation';
-import { dayLabel, formatCount, getPayment, paymentResult, timeLabel, type ResultRow } from '../payments';
+import { dayLabel, formatCount, timeLabel } from '../format';
+import { getPayment, paymentResult, type ResultRow } from '../payments';
 import { PAYMENTS_PATH, reviewPath } from './payments-screen';
 
 const paymentBadge: Record<ResultRow['payment'], ReactNode> = {

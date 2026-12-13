@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 
 import {
 	confirmPayment,
-	dayLabel,
 	decide,
-	formatCount,
-	formatMoney,
 	getPayment,
 	listPayments,
 	paymentResult,
@@ -13,6 +10,7 @@ import {
 	reviewCounts,
 	startPayment,
 } from './payments';
+import { dayLabel, formatCount, formatMoney } from './format';
 
 function decideAll(id: string, skip: string[] = []) {
 	for (const code of [
