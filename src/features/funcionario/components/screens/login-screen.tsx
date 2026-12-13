@@ -6,6 +6,7 @@ import { TextField } from '@/components/veridia/field';
 import { Callout } from '@/components/veridia/callout';
 import { HeroCard, HeroTitle } from '@/components/veridia/hero-card';
 import { Segmented } from '@/components/veridia/segmented';
+import { PANEL_LOGIN } from '@/features/panel/session';
 import { documentTypes, loginSchema, todayIso, type LoginInput } from '../../schemas';
 import { useFuncionarioStore } from '../../store';
 import { useRequestCode } from '../../use-request-code';
@@ -30,9 +31,19 @@ export function LoginScreen() {
 	return (
 		<ScreenFrame
 			footer={
-				<Button variant="primary" block type="submit" form="login-form" disabled={isSubmitting}>
-					Enviar código
-				</Button>
+				<>
+					<Button variant="primary" block type="submit" form="login-form" disabled={isSubmitting}>
+						Enviar código
+					</Button>
+					<Button
+						variant="ghost"
+						block
+						href={`${PANEL_LOGIN}/`}
+						className="border-0 hover:bg-transparent hover:underline hover:underline-offset-4"
+					>
+						Iniciar sesión como administrador
+					</Button>
+				</>
 			}
 		>
 			<HeroCard className="gap-2">
