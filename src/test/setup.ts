@@ -14,6 +14,11 @@ server.events.on('request:unhandled', ({ request }) => {
 	unhandled.push(`${request.method} ${request.url}`);
 });
 
+// jsdom no implementa elementFromPoint; input-otp lo usa para detectar gestores de contraseñas.
+document.elementFromPoint ??= () => null;
+// jsdom tampoco implementa scrollTo (la app sube al inicio al cambiar de pantalla).
+window.scrollTo = () => {};
+
 afterEach(() => {
 	server.resetHandlers();
 	cleanup();

@@ -5,7 +5,11 @@ import { defineConfig } from 'vitest/config';
 // y las pruebas cubren módulos TS/React, no páginas .astro.
 export default defineConfig({
 	resolve: {
-		alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+		// Igual que astro.config: `cn` (también el de shadcn) usa la configuración con los tokens de Veridia.
+		alias: [
+			{ find: /^cn$/, replacement: fileURLToPath(new URL('./src/lib/cn.ts', import.meta.url)) },
+			{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+		],
 	},
 	test: {
 		environment: 'jsdom',
