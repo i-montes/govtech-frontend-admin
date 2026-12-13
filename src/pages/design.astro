@@ -63,7 +63,8 @@ const radii = [
 ];
 
 const logos = [
-	{ file: 'veridia-principal.svg', use: 'App, sidebar, ingreso' },
+	{ file: 'veridia-logo.webp', use: 'Sidebar del panel' },
+	{ file: 'veridia-logo-blanco.webp', use: 'Ingreso al panel (sobre fondo oscuro)', dark: true },
 	{ file: 'veridia-simbolo.svg', use: 'Header móvil' },
 	{ file: 'veridia-avatar.svg', use: 'Avatar de WhatsApp' },
 	{ file: 'veridia-institucional.svg', use: 'Solo pitch y convenios' },
@@ -73,7 +74,7 @@ const logos = [
 <BaseLayout title="Design system">
 	<main class="mx-auto flex max-w-7xl flex-col gap-10 p-5 md:p-10">
 		<header class="flex flex-col gap-2">
-			<img src="/brand/veridia-principal.svg" alt="Verídia" class="h-10 w-fit" />
+			<img src="/brand/veridia-logo.webp" alt="Verídia" class="h-10 w-fit" />
 			<h1 class="text-display text-brand-ink">Design system</h1>
 			<p class="text-text-muted">Tokens de Verídia aplicados al tema de Tailwind y shadcn.</p>
 		</header>
@@ -164,7 +165,7 @@ const logos = [
 				{
 					logos.map((logo) => (
 						<li class="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-soft">
-							<div class="flex h-24 items-center justify-center">
+							<div class:list={['flex h-24 items-center justify-center rounded-md', logo.dark && 'bg-linear-125 from-hero-start to-hero-end p-3']}>
 								<img src={`/brand/${logo.file}`} alt={logo.file} class="max-h-full max-w-full" />
 							</div>
 							<code class="text-help">{logo.file}</code>

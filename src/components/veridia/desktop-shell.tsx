@@ -27,7 +27,7 @@ export function Sidebar({ org, items, current, footer, className }: SidebarProps
 			className={cn('sticky top-4 m-4 flex h-[calc(100dvh-2rem)] w-sidebar shrink-0 flex-col gap-1 self-start rounded-lg bg-surface px-3 py-5 shadow-soft', className)}
 		>
 			<div className="flex flex-col gap-2 px-3 pt-1 pb-5">
-				<img src="/brand/veridia-principal.svg" alt="Verídia" className="h-7.5 w-auto self-start" />
+				<img src="/brand/veridia-logo.webp" alt="Verídia" className="h-8 w-auto self-start" />
 				<span className="text-caption font-normal text-text-muted">{org}</span>
 			</div>
 			{items.map((item) => {
