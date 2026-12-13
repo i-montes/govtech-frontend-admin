@@ -96,9 +96,7 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 	return (
 		<div className="flex min-h-dvh gap-6 bg-bg p-6">
 			<section className="relative isolate flex flex-1 flex-col justify-between overflow-hidden rounded-xl bg-linear-125 from-hero-start from-10% to-hero-end p-12 text-surface shadow-float">
-				<span className="inline-flex self-start rounded-pill bg-surface px-4.5 py-2.5">
-					<img src="/brand/veridia-principal.svg" alt="Verídia" className="h-7.5 w-auto" />
-				</span>
+				<img src="/brand/veridia-logo-blanco.webp" alt="Verídia" className="h-10 w-auto self-start" />
 				<div className="flex max-w-130 flex-col gap-4">
 					<h1 className="text-hero font-semibold">
 						Las entidades dicen qué entregaron.
