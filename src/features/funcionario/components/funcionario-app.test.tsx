@@ -55,6 +55,12 @@ describe('inicio de sesión del funcionario', () => {
 		expect(window.location.pathname).toBe('/app/ingreso/');
 	});
 
+	test('debajo del ingreso lleva al panel de administración', async () => {
+		await openAt('/app/ingreso/');
+
+		expect(screen.getByRole('link', { name: 'Iniciar sesión como administrador' })).toHaveAttribute('href', '/panel/ingreso/');
+	});
+
 	test('el pasaporte acepta letras', async () => {
 		const user = userEvent.setup();
 		await openAt('/app/ingreso/');
