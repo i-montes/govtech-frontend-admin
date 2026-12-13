@@ -3,6 +3,8 @@ import useSWRMutation, { type SWRMutationConfiguration } from 'swr/mutation';
 import type { z } from 'zod';
 import { ApiError, apiFetch } from './client';
 
+const MAX_RETRIES = 5;
+
 /**
  * Política por defecto de todas las consultas.
  * Se aplica en los hooks (no con <SWRConfig>) porque cada isla de Astro es un árbol
@@ -17,13 +19,14 @@ export const defaultQueryConfig: SWRConfiguration = {
 	refreshWhenHidden: false,
 	dedupingInterval: 2_000,
 	// Reintentos con backoff exponencial, solo para errores recuperables.
-	onErrorRetry: (error, _key, _config, revalidate, { retryCount }) => {
+	// SWR pasa `retryCount` ya contando este reintento: 1 en el primero.
+	onErrorRetry: (error, _key, _config, revalidate, opts) => {
 		if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429) {
 			return; // 4xx: reintentar no lo arregla.
 		}
-		if (retryCount >= 5) return;
-		const delay = Math.min(1_000 * 2 ** retryCount, 30_000);
-		setTimeout(() => revalidate({ retryCount }), delay);
+		if (opts.retryCount > MAX_RETRIES) return;
+		const delay = Math.min(1_000 * 2 ** (opts.retryCount - 1), 30_000);
+		setTimeout(() => revalidate(opts), delay);
 	},
 };
 

@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { signIn } from '@/lib/auth/client';
+import { getSafeNext, navigateTo } from '@/lib/navigation';
 import { loginSchema, type LoginInput } from '../schemas';
 
 // BORRADOR: método de login (email/contraseña) pendiente de confirmar con el backend.
@@ -21,8 +22,7 @@ export function LoginForm() {
 			setServerError(error.message ?? 'No se pudo iniciar sesión');
 			return;
 		}
-		const next = new URLSearchParams(window.location.search).get('next');
-		window.location.assign(next?.startsWith('/') ? next : '/');
+		navigateTo(getSafeNext(window.location.search));
 	}
 
 	return (

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth/client';
+import { replaceWith } from '@/lib/navigation';
 
 /**
  * Protege contenido en el cliente: sin sesión, redirige a /login.
@@ -12,8 +13,8 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		if (!isPending && !session) {
-			const next = encodeURIComponent(window.location.pathname);
-			window.location.replace(`/login?next=${next}`);
+			const next = encodeURIComponent(window.location.pathname + window.location.search);
+			replaceWith(`/login?next=${next}`);
 		}
 	}, [isPending, session]);
 
