@@ -40,6 +40,11 @@ describe('L0 · ingreso al panel', () => {
 		expect(screen.getByText('Las cuentas las crea el operador de Verídia; no hay registro abierto.')).toBeInTheDocument();
 	});
 
+	test('debajo del ingreso lleva a la app del funcionario', () => {
+		setup();
+		expect(screen.getByRole('link', { name: 'Iniciar sesión como funcionario' })).toHaveAttribute('href', '/app/ingreso/');
+	});
+
 	test('el primer paso pide solo el correo', () => {
 		setup();
 		expect(screen.getByLabelText('Correo institucional')).toBeInTheDocument();
