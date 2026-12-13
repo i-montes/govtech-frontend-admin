@@ -1,0 +1,23 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
+import { afterAll, afterEach, expect } from 'vitest';
+import { server } from './server';
+
+// Se activa al cargar el setup (no en beforeAll) porque algunos clientes, como Better Auth,
+// guardan la referencia a `fetch` al importarse.
+server.listen({ onUnhandledFrame: 'error' });
+
+// Una request sin handler hace fallar la prueba aunque el código atrape el error de red:
+// ninguna prueba debe tocar la red real ni depender de un backend no simulado.
+const unhandled: string[] = [];
+server.events.on('request:unhandled', ({ request }) => {
+	unhandled.push(`${request.method} ${request.url}`);
+});
+
+afterEach(() => {
+	server.resetHandlers();
+	cleanup();
+	const requests = unhandled.splice(0);
+	expect(requests, 'Requests sin handler de MSW').toEqual([]);
+});
+afterAll(() => server.close());

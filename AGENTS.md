@@ -9,7 +9,7 @@ Reglas para cualquier agente (o persona) que trabaje en este proyecto. Son oblig
 1. **Propone un plan**: qué va a cambiar, qué archivos crea o toca, qué dependencias agrega y cómo lo va a verificar. Señala supuestos y decisiones abiertas.
 2. **Solicita revisión del plan** y espera la aprobación del usuario. No ejecuta nada que modifique el proyecto hasta recibirla (leer archivos e investigar sí está permitido).
 3. **Ejecuta el plan aprobado.** Si durante la ejecución aparece algo que cambia el plan (otra dependencia, otro enfoque, un archivo inesperado), se detiene y vuelve a pedir revisión.
-4. **Verifica y reporta**: corre las verificaciones de la sección 10 y resume qué hizo, qué quedó pendiente y qué falló.
+4. **Verifica y reporta**: corre las verificaciones de la sección 11 y resume qué hizo, qué quedó pendiente y qué falló.
 
 ## 1. Stack
 
@@ -23,6 +23,7 @@ Reglas para cualquier agente (o persona) que trabaje en este proyecto. Son oblig
 | Estado de UI | Zustand | |
 | Validación | Zod 4 | Formularios y respuestas de la API |
 | Formularios | react-hook-form + `@hookform/resolvers/zod` | |
+| Pruebas | Vitest + Testing Library + jsdom + MSW | `pnpm test` |
 
 No agregues otra librería que se solape con estas (otra de UI, de fetching, de estado, de validación o de estilos) sin aprobarlo en el plan.
 
@@ -47,8 +48,10 @@ src/
 │   ├── api/swr.ts         useApiQuery / useApiMutation + política de reintentos
 │   ├── auth/client.ts     Cliente de Better Auth
 │   ├── env.ts             Variables de entorno públicas validadas con Zod
+│   ├── navigation.ts      Navegación del navegador (navigateTo, getSafeNext)
 │   └── utils.ts           cn()
 ├── stores/                Stores globales de Zustand (ui-store, ...)
+├── test/                  Setup de pruebas: servidor MSW, handlers de auth, renderWithSWR
 └── styles/global.css      Tailwind + tema de shadcn (variables CSS)
 ```
 
@@ -128,14 +131,51 @@ Reglas de ubicación:
 - Comentarios solo para el porqué; el qué lo debe contar el código.
 - Sin código muerto ni `console.log` en commits.
 
-## 9. Entorno y configuración
+## 9. Pruebas
+
+**Todo cambio de código lleva pruebas reales**, y una tarea no está terminada hasta que pasan.
+
+### Qué significa "real"
+
+- Las pruebas ejecutan el código de verdad: componentes renderizados, hooks, SWR, Zustand y Better Auth reales.
+- **Solo se simula lo que está fuera del proyecto**:
+  - **La red**, con MSW (`src/test/server.ts`). El backend se simula respondiendo HTTP, no reemplazando `apiFetch` ni SWR.
+  - **La navegación del navegador** (`lib/navigation.ts`), porque jsdom no la implementa. Por eso toda redirección pasa por `navigateTo` o `replaceWith`, nunca por `window.location` directo.
+- Prohibido usar `vi.mock` sobre módulos propios fuera de esos dos casos. Si algo es difícil de probar sin simularlo, el diseño necesita cambiar.
+- Una request sin handler de MSW hace fallar la prueba (`src/test/setup.ts`), aunque el código atrape el error.
+
+### Qué probar
+
+- **Toda feature nueva** incluye pruebas de su comportamiento visible: lo que el usuario ve y hace, con estados de carga, error y vacío.
+- **Toda corrección de bug empieza con una prueba que lo reproduce** y falla. Después se corrige y la prueba pasa.
+- Lógica pura (schemas, utilidades, políticas): pruebas unitarias con casos límite.
+- Consultas: respuesta correcta, error del backend, fallo de red y respuesta que no cumple el schema.
+- Formularios: validación, envío correcto y error del servidor.
+
+### Cómo escribirlas
+
+- Archivo `*.test.ts(x)` junto al archivo que prueba.
+- Consulta elementos como lo haría el usuario: `getByRole`, `getByLabelText`, `getByText`. Interacción con `userEvent`.
+- Respuestas del backend con `server.use(http.get(...))` dentro de cada prueba. Las de Better Auth están en `src/test/auth-handlers.ts`.
+- Componentes con SWR: `renderWithSWR` (`src/test/render.tsx`), que da una caché nueva por prueba.
+- Las pruebas no dependen del orden ni comparten estado. Si un módulo guarda estado global (como el cliente de Better Auth), usa `vi.resetModules()` e importa de nuevo (ver `auth-guard.test.tsx`).
+- Nombres de pruebas en español, describiendo el comportamiento: `'muestra el error y permite reintentar'`.
+
+### Reglas
+
+- **Prohibido saltar (`.skip`, `.only`), borrar o debilitar una prueba para que pase.** Si una prueba falla, se corrige el código o se explica por qué la prueba estaba mal, en el plan.
+- Una prueba que pasa aunque el código esté roto no sirve. Si dudas, rompe el código a propósito y confirma que falla.
+- Al reportar una tarea, muestra la salida real de `pnpm test`.
+- Pendiente: pruebas end-to-end con Playwright cuando exista el backend con Better Auth.
+
+## 10. Entorno y configuración
 
 - Variables públicas: prefijo `PUBLIC_`, en `.env` (no se versiona) y documentadas en `.env.example`. Se validan en `lib/env.ts`; al agregar una, actualiza los tres archivos y `src/env.d.ts`.
 - Las variables `PUBLIC_` terminan en el bundle del navegador: **nunca pongas secretos ahí**.
 - Secretos del Worker en Cloudflare (`cf`) o `.dev.vars` local (no se versiona). Bindings en `cloudflare.config.ts`.
 - Nunca commitees `.env`, `.dev.vars`, tokens ni credenciales.
 
-## 10. Comandos y verificación
+## 11. Comandos y verificación
 
 Servidor de desarrollo en segundo plano:
 
@@ -145,6 +185,8 @@ astro dev --background   # gestionar con: astro dev stop | status | logs
 
 | Comando | Uso |
 | :--- | :--- |
+| `pnpm test` | Pruebas (Vitest) |
+| `pnpm test:watch` | Pruebas en modo watch |
 | `pnpm astro check` | Tipos y diagnósticos de Astro/TS |
 | `pnpm build` | Build de producción |
 | `npx cf deploy --dry-run` | Valida el despliegue sin subir nada |
@@ -152,16 +194,16 @@ astro dev --background   # gestionar con: astro dev stop | status | logs
 | `pnpm generate-types` | Regenera tipos del Worker |
 | `pnpm dlx shadcn@latest add <x>` | Agrega componentes de shadcn |
 
-Antes de dar una tarea por terminada: `pnpm astro check` y `pnpm build` sin errores. Si tocaste UI, revísala en el navegador.
+Antes de dar una tarea por terminada: `pnpm test`, `pnpm astro check` y `pnpm build` sin errores. Si tocaste UI, revísala en el navegador.
 
-## 11. Git
+## 12. Git
 
 - Commits en español, en imperativo y descriptivos. Un cambio lógico por commit.
 - Commit, push y deploy **solo cuando el usuario lo pide**.
-- **Un push a `master` despliega producción automáticamente** (Workers Builds: `pnpm astro check` + `npx cf deploy`). Trátalo como un deploy: verifica antes y no hagas push a `master` sin aprobación explícita.
+- **Un push a `master` despliega producción automáticamente** (Workers Builds: `pnpm astro check && pnpm test` + `npx cf deploy`; si una prueba falla, no despliega). Trátalo como un deploy: verifica antes y no hagas push a `master` sin aprobación explícita.
 - El autor es solo el usuario: nada de `Co-Authored-By`, "Generated with…" ni similares.
 
-## 12. Prohibido
+## 13. Prohibido
 
 - `fetch` directo en componentes o páginas.
 - Datos del servidor en Zustand.
@@ -170,6 +212,8 @@ Antes de dar una tarea por terminada: `pnpm astro check` y `pnpm build` sin erro
 - Instanciar el servidor de Better Auth en este proyecto.
 - `wrangler.jsonc` / `wrangler.toml` (el adaptador no los lee).
 - Ejecutar cambios sin plan aprobado.
+- Código sin pruebas, o pruebas saltadas o debilitadas para que pasen.
+- `window.location` directo (usa `lib/navigation.ts`).
 
 ## Documentación
 
@@ -179,3 +223,6 @@ Antes de dar una tarea por terminada: `pnpm astro check` y `pnpm build` sin erro
 - Zustand: https://zustand.docs.pmnd.rs
 - Better Auth: https://www.better-auth.com/docs
 - Zod: https://zod.dev
+- Vitest: https://vitest.dev
+- Testing Library: https://testing-library.com/docs/react-testing-library/intro
+- MSW: https://mswjs.io/docs

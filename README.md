@@ -26,6 +26,7 @@ pnpm dev
 | `pnpm dev`            | Servidor local en `localhost:4321`                            |
 | `pnpm build`          | Genera el build de producción                                 |
 | `pnpm preview`        | Build + vista previa local                                    |
+| `pnpm test`           | Corre las pruebas (Vitest + Testing Library + MSW)            |
 | `pnpm generate-types` | Genera los tipos del Worker en `.cloudflare/types/`           |
 | `pnpm deploy`         | Hace el build y despliega a Cloudflare (`cf deploy`)          |
 
@@ -49,7 +50,7 @@ Los componentes se pueden usar directamente en archivos `.astro`. Los que necesi
 
 El repo está conectado al Worker: **cada push a `master` despliega producción**. Cloudflare ejecuta:
 
-1. Build: `pnpm astro check` (si hay errores de tipos, no despliega)
+1. Build: `pnpm astro check && pnpm test` (si hay errores de tipos o falla una prueba, no despliega)
 2. Deploy: `npx cf deploy`
 
 Variables de build, configuradas en Cloudflare (Worker → Settings → Builds):
