@@ -97,7 +97,7 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 		<div className="flex min-h-dvh gap-6 bg-bg p-6">
 			<section className="relative isolate flex flex-1 flex-col justify-between overflow-hidden rounded-xl bg-linear-125 from-hero-start from-10% to-hero-end p-12 text-surface shadow-float">
 				<span className="inline-flex self-start rounded-pill bg-surface px-4.5 py-2.5">
-					<img src="/brand/veridia-principal.svg" alt="Veridia" className="h-7.5 w-auto" />
+					<img src="/brand/veridia-principal.svg" alt="Verídia" className="h-7.5 w-auto" />
 				</span>
 				<div className="flex max-w-130 flex-col gap-4">
 					<h1 className="text-hero font-semibold">
@@ -117,7 +117,7 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 				<div className="flex w-105 flex-col gap-5 rounded-xl bg-surface p-10 shadow-soft">
 					<h2 className="text-display">Ingresa a tu panel</h2>
 					<p className="text-label font-normal text-text-muted">
-						Las cuentas las crea el operador de Veridia; no hay registro abierto.
+						Las cuentas las crea el operador de Verídia; no hay registro abierto.
 					</p>
 
 					<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">

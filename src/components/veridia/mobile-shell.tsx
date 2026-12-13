@@ -58,7 +58,7 @@ export function MobileHeader({ back, title, end, className }: MobileHeaderProps)
 						{back.showLabel && <span aria-hidden className="whitespace-nowrap">{back.label}</span>}
 					</span>
 				) : (
-					<img src="/brand/veridia-simbolo.svg" alt="Veridia" className="h-7.5 w-auto" />
+					<img src="/brand/veridia-simbolo.svg" alt="Verídia" className="h-7.5 w-auto" />
 				)}
 			</div>
 			{title ? <h1 className="text-heading">{title}</h1> : <span />}

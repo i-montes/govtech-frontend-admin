@@ -33,6 +33,12 @@ describe('L0 · ingreso al panel', () => {
 		server.use(...panelHandlers());
 	});
 
+	test('muestra la marca como Verídia, con tilde', () => {
+		setup();
+		expect(screen.getByRole('img', { name: 'Verídia' })).toBeInTheDocument();
+		expect(screen.getByText('Las cuentas las crea el operador de Verídia; no hay registro abierto.')).toBeInTheDocument();
+	});
+
 	test('valida el correo antes de pedir el código', async () => {
 		const { user, email, code, enter } = setup();
 		await user.type(email(), 'admin.demo');
