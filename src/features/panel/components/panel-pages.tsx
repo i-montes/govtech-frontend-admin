@@ -1,4 +1,7 @@
+import { CaseScreen } from './case-screen';
+import { ChargeScreen } from './charge-screen';
 import { DuplicateScreen } from './duplicate-screen';
+import { INBOX_PATH, InboxScreen } from './inbox-screen';
 import { LIST_PATH, ListScreen } from './list-screen';
 import { PanelShell } from './panel-shell';
 import { PaymentResultScreen } from './payment-result-screen';
@@ -43,6 +46,30 @@ export function DuplicatePage() {
 	return (
 		<PanelShell role="entidad" current={LIST_PATH}>
 			<DuplicateScreen />
+		</PanelShell>
+	);
+}
+
+export function InboxPage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<InboxScreen />
+		</PanelShell>
+	);
+}
+
+export function CasePage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<CaseScreen />
+		</PanelShell>
+	);
+}
+
+export function ChargePage() {
+	return (
+		<PanelShell role="veeduria" current={INBOX_PATH}>
+			<ChargeScreen />
 		</PanelShell>
 	);
 }

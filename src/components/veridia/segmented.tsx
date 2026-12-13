@@ -29,7 +29,7 @@ export function Segmented<T extends string>({ label, options, value, onValueChan
 				<ToggleGroupItem
 					key={option.value}
 					value={option.value}
-					className="h-11 rounded-pill px-3 text-label font-medium text-text-muted hover:bg-tint hover:text-text data-[state=on]:bg-brand-ink data-[state=on]:font-semibold data-[state=on]:text-surface"
+					className="h-auto min-h-11 whitespace-normal rounded-pill px-3 py-1 text-label leading-tight font-medium text-text-muted hover:bg-tint hover:text-text data-[state=on]:bg-brand-ink data-[state=on]:font-semibold data-[state=on]:text-surface"
 				>
 					{option.label}
 				</ToggleGroupItem>
