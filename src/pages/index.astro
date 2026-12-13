@@ -1,11 +1,3 @@
 ---
-import AdminLayout from '@/layouts/admin-layout.astro';
-import { AuthGuard } from '@/components/shared/auth-guard';
-import { UsersList } from '@/features/users/components/users-list';
+return Astro.redirect('/panel/ingreso');
 ---
-
-<AdminLayout title="Inicio">
-	<AuthGuard client:only="react">
-		<UsersList />
-	</AuthGuard>
-</AdminLayout>
