@@ -11,8 +11,10 @@ import { panelAuth, type PanelAuth, type PanelCodeRequest } from '../auth';
 import { panelCodeSchema, panelEmailSchema } from '../schemas';
 import { roleHome, savePanelSession } from '../session';
 
-const formSchema = z.object({ email: panelEmailSchema, code: z.string() });
-type FormInput = z.input<typeof formSchema>;
+const emailFormSchema = z.object({ email: panelEmailSchema });
+const codeFormSchema = z.object({ code: panelCodeSchema });
+type EmailInput = z.input<typeof emailFormSchema>;
+type CodeInput = z.input<typeof codeFormSchema>;
 
 const NETWORK_ERROR = 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.';
 const RATE_LIMITED = 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.';
@@ -21,77 +23,76 @@ function attemptsText(left: number) {
 	return left === 1 ? 'Te queda 1 intento.' : `Te quedan ${left} intentos.`;
 }
 
+function networkMessage(error: unknown) {
+	if (error instanceof ApiError && error.isNetworkError) return NETWORK_ERROR;
+	throw error;
+}
+
 interface LoginScreenProps {
 	/** Por defecto el de `PUBLIC_PANEL_AUTH` (el backend real). */
 	auth?: PanelAuth;
 }
 
-/** L0 · Ingreso al panel de la entidad y la veeduría: correo y código de 6 dígitos. */
+/**
+ * L0 · Ingreso al panel de la entidad y la veeduría, en dos pasos: primero el
+ * correo y, cuando el código ya salió, el campo para escribirlo.
+ */
 export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 	const [request, setRequest] = useState<PanelCodeRequest | null>(null);
 	const [message, setMessage] = useState<string | null>(null);
-	const form = useForm<FormInput>({
-		resolver: zodResolver(formSchema),
-		defaultValues: { email: '', code: '' },
-	});
-	const { errors, isSubmitting } = form.formState;
+	const emailForm = useForm<EmailInput>({ resolver: zodResolver(emailFormSchema), defaultValues: { email: '' } });
+	const codeForm = useForm<CodeInput>({ resolver: zodResolver(codeFormSchema), defaultValues: { code: '' } });
 
-	async function enter(requestId: string, code: string) {
-		const result = await auth.verifyCode({ requestId, code });
-		if (result.status === 'ok') {
-			savePanelSession(result.session);
-			navigateTo(getSafeNext(currentSearch(), roleHome[result.session.user.role]));
-			return;
-		}
-		if (result.status === 'rate-limited') {
-			setMessage(RATE_LIMITED);
-			return;
-		}
-		form.resetField('code');
-		if (result.attemptsLeft <= 0) {
-			setRequest(null);
-			setMessage('El código ya no sirve. Presiona Entrar para pedir uno nuevo.');
-			return;
-		}
-		setMessage(`Correo o código incorrectos. ${attemptsText(result.attemptsLeft)}`);
+	function backToEmail(notice: string | null) {
+		setRequest(null);
+		codeForm.reset();
+		setMessage(notice);
 	}
 
-	async function onSubmit(values: FormInput) {
+	async function onEmail({ email }: EmailInput) {
 		setMessage(null);
 		try {
-			if (!request) {
-				const result = await auth.requestCode(values.email);
-				if (result.status === 'rate-limited') {
-					setMessage(RATE_LIMITED);
-					return;
-				}
-				setRequest(result);
+			const result = await auth.requestCode(email);
+			if (result.status === 'rate-limited') {
+				setMessage(RATE_LIMITED);
 				return;
 			}
-			const code = panelCodeSchema.safeParse(values.code);
-			if (!code.success) {
-				form.setError('code', { message: code.error.issues[0]?.message });
-				return;
-			}
-			await enter(request.requestId, code.data);
+			setRequest(result);
 		} catch (error) {
-			if (error instanceof ApiError && error.isNetworkError) {
-				setMessage(NETWORK_ERROR);
-				return;
-			}
-			throw error;
+			setMessage(networkMessage(error));
 		}
 	}
 
-	const emailField = form.register('email', {
-		// Otro correo invalida el código pedido para el anterior.
-		onChange: () => {
-			if (request) {
-				setRequest(null);
-				form.resetField('code');
+	async function onCode({ code }: CodeInput) {
+		if (!request) return;
+		setMessage(null);
+		try {
+			const result = await auth.verifyCode({ requestId: request.requestId, code });
+			if (result.status === 'ok') {
+				savePanelSession(result.session);
+				navigateTo(getSafeNext(currentSearch(), roleHome[result.session.user.role]));
+				return;
 			}
-		},
-	});
+			if (result.status === 'rate-limited') {
+				setMessage(RATE_LIMITED);
+				return;
+			}
+			if (result.attemptsLeft <= 0) {
+				backToEmail('El código ya no sirve. Pide uno nuevo.');
+				return;
+			}
+			codeForm.reset();
+			setMessage(`Correo o código incorrectos. ${attemptsText(result.attemptsLeft)}`);
+		} catch (error) {
+			setMessage(networkMessage(error));
+		}
+	}
+
+	const alert = message && (
+		<p role="alert" className="text-help text-stop">
+			{message}
+		</p>
+	);
 
 	return (
 		<div className="flex min-h-dvh flex-col gap-4 bg-bg p-4 lg:flex-row lg:gap-6 lg:p-6">
@@ -118,39 +119,46 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 						Las cuentas las crea el operador de Verídia; no hay registro abierto.
 					</p>
 
-					<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">
-						<TextField
-							label="Correo institucional"
-							type="email"
-							autoComplete="email"
-							placeholder="nombre@cali.gov.co"
-							error={errors.email?.message}
-							{...emailField}
-						/>
-						<TextField
-							label="Código de 6 dígitos"
-							inputMode="numeric"
-							autoComplete="one-time-code"
-							maxLength={6}
-							placeholder="Te lo enviamos al correo y al celular"
-							disabled={!request}
-							help={
-								request
-									? `Te lo enviamos a ${request.sentTo.email} y al celular ${request.sentTo.phone}.`
-									: undefined
-							}
-							error={errors.code?.message}
-							{...form.register('code')}
-						/>
-						{message && (
-							<p role="alert" className="text-help text-stop">
-								{message}
+					{request ? (
+						<form noValidate onSubmit={codeForm.handleSubmit(onCode)} className="flex flex-col gap-5">
+							<p className="text-label font-normal">
+								Te enviamos un código a <strong className="font-semibold">{request.sentTo.email}</strong> y al
+								celular <strong className="font-semibold">{request.sentTo.phone}</strong>.
 							</p>
-						)}
-						<Button type="submit" variant="primary" block disabled={isSubmitting}>
-							Entrar
-						</Button>
-					</form>
+							<TextField
+								label="Código de 6 dígitos"
+								inputMode="numeric"
+								autoComplete="one-time-code"
+								maxLength={6}
+								autoFocus
+								error={codeForm.formState.errors.code?.message}
+								{...codeForm.register('code')}
+							/>
+							{alert}
+							<Button type="submit" variant="primary" block disabled={codeForm.formState.isSubmitting}>
+								Entrar
+							</Button>
+							<Button type="button" variant="ghost" block onClick={() => backToEmail(null)}>
+								Cambiar correo
+							</Button>
+						</form>
+					) : (
+						<form noValidate onSubmit={emailForm.handleSubmit(onEmail)} className="flex flex-col gap-5">
+							<TextField
+								label="Correo institucional"
+								type="email"
+								autoComplete="email"
+								placeholder="nombre@cali.gov.co"
+								help="Te enviaremos un código de 6 dígitos al correo y al celular."
+								error={emailForm.formState.errors.email?.message}
+								{...emailForm.register('email')}
+							/>
+							{alert}
+							<Button type="submit" variant="primary" block disabled={emailForm.formState.isSubmitting}>
+								Enviar código
+							</Button>
+						</form>
+					)}
 
 					<p className="text-caption font-normal text-text-muted">
 						3 intentos y bloqueo temporal. Cada ingreso queda en la bitácora.
