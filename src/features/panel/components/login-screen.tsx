@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { Button } from '@/components/veridia/button';
 import { TextField } from '@/components/veridia/field';
+import { screenPath } from '@/features/funcionario/screens';
 import { ApiError } from '@/lib/api/client';
 import { currentSearch, getSafeNext, navigateTo } from '@/lib/navigation';
 import { panelAuth, type PanelAuth, type PanelCodeRequest } from '../auth';
@@ -112,7 +113,7 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 				/>
 			</section>
 
-			<main className="flex w-full shrink-0 items-center justify-center lg:w-130">
+			<main className="flex w-full shrink-0 flex-col items-center justify-center gap-4 lg:w-130">
 				<div className="flex w-full max-w-105 flex-col gap-5 rounded-xl bg-surface p-6 shadow-soft lg:p-10">
 					<h2 className="text-title lg:text-display">Ingresa a tu panel</h2>
 					<p className="text-label font-normal text-text-muted">
@@ -164,6 +165,9 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 						3 intentos y bloqueo temporal. Cada ingreso queda en la bitácora.
 					</p>
 				</div>
+				<Button variant="ghost" block href={screenPath('F01')} className="max-w-105">
+					Iniciar sesión como funcionario
+				</Button>
 			</main>
 		</div>
 	);
