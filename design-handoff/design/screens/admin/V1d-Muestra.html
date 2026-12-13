@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V1d Muestra para llamar</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="../../styles/veridia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; font-family: var(--font-sans); color: var(--text); background: var(--bg); overflow: hidden">
+<nav class="vd-sidebar" aria-label="Panel" style="flex-shrink: 0">
+<div class="vd-sidebar__brand"><img src="../../../public/brand/veridia-principal.svg" alt="Veridia"><span class="vd-sidebar__org">Veeduría · Personería de Cali</span></div>
+<a class="vd-sidebar__link" href="V1-Bandeja.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Bandeja</a>
+</nav>
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 36px 24px; display: flex; flex-direction: column; gap: 22px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Bandeja de control</h1><p style="margin: 0; font-size: 15px; color: var(--text-muted)">Alertas, decisiones de duplicados y acciones de los admins de todas las entidades.</p></div></header><nav class="vd-tabs" aria-label="Secciones" style="align-self: flex-start"><a class="vd-tabs__tab" href="V1-Bandeja.html">Alertas</a><a class="vd-tabs__tab" href="V1b-Decisiones.html">Decisiones de duplicados</a><a class="vd-tabs__tab" href="V1c-Bitacora.html">Bitácora de admins</a><a class="vd-tabs__tab" href="V1d-Muestra.html" aria-current="page">Muestra para llamar</a></nav><p style="margin: 0; font-size: 15px; color: var(--text-muted)">Cada semana el sistema elige al azar una muestra de entregas confirmadas. La veeduría llama al comerciante para comprobar que la entrega fue real.</p><div style="display: flex; gap: 16px"><div class="vd-stat"><span class="vd-stat__value">00</span><span class="vd-stat__label">En la muestra</span></div><div class="vd-stat"><span class="vd-stat__value">00</span><span class="vd-stat__label">Llamadas hechas</span></div><div class="vd-stat vd-stat--action"><span class="vd-stat__value">00</span><span class="vd-stat__label">No coinciden</span></div></div><div class="vd-tablecard"><table class="vd-table"><thead><tr><th scope="col" style="width: 12%;">Entrega</th><th scope="col" style="width: 30%;">Apoyo · entidad</th><th scope="col" style="width: 12%;">Fecha</th><th scope="col" style="width: 14%;">Celular</th><th scope="col" style="width: 16%;">Estado</th><th scope="col" style="width: 16%;">Acción</th></tr></thead><tbody>
+<tr><th scope="row">E-8C21</th><td>Mercado · Alcaldía de Cali</td><td>9 dic</td><td>··· 4521</td><td><span class="vd-badge vd-badge--warn">Pendiente</span></td><td><a href="V4-RegistrarLlamada.html" class="vd-link">Llamar</a></td></tr>
+<tr><th scope="row">E-7A10</th><td>Kit de trabajo · Privado</td><td>8 dic</td><td>··· 3307</td><td><span class="vd-badge vd-badge--ok">Confirmó</span></td><td>—</td></tr>
+<tr><th scope="row">E-6F02</th><td>Dinero · Gobierno nacional</td><td>8 dic</td><td>··· 9914</td><td><span class="vd-badge">No contestó</span></td><td><a href="V4-RegistrarLlamada.html" class="vd-link">Reintentar</a></td></tr>
+<tr><th scope="row">E-5B77</th><td>Mercado · Alcaldía de Cali</td><td>7 dic</td><td>··· 1206</td><td><span class="vd-badge vd-badge--stop">No coincide</span></td><td><a href="V2-DetalleCaso.html" class="vd-link">Ver alerta</a></td></tr>
+</tbody></table></div>
+</main>
+</div>
+</x-dc>
+</body>
+</html>

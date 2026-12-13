@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V1b Decisiones de duplicados</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="../../styles/veridia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; font-family: var(--font-sans); color: var(--text); background: var(--bg); overflow: hidden">
+<nav class="vd-sidebar" aria-label="Panel" style="flex-shrink: 0">
+<div class="vd-sidebar__brand"><img src="../../../public/brand/veridia-principal.svg" alt="Veridia"><span class="vd-sidebar__org">Veeduría · Personería de Cali</span></div>
+<a class="vd-sidebar__link" href="V1-Bandeja.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Bandeja</a>
+</nav>
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 36px 24px; display: flex; flex-direction: column; gap: 22px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Bandeja de control</h1><p style="margin: 0; font-size: 15px; color: var(--text-muted)">Alertas, decisiones de duplicados y acciones de los admins de todas las entidades.</p></div></header><nav class="vd-tabs" aria-label="Secciones" style="align-self: flex-start"><a class="vd-tabs__tab" href="V1-Bandeja.html">Alertas</a><a class="vd-tabs__tab" href="V1b-Decisiones.html" aria-current="page">Decisiones de duplicados</a><a class="vd-tabs__tab" href="V1c-Bitacora.html">Bitácora de admins</a><a class="vd-tabs__tab" href="V1d-Muestra.html">Muestra para llamar</a></nav><p style="margin: 0; font-size: 15px; color: var(--text-muted)">Cada semana el sistema elige al azar una muestra de las decisiones que tomaron los admins en revisión humana.</p><div style="display: flex; gap: 16px"><div class="vd-stat"><span class="vd-stat__value">000</span><span class="vd-stat__label">Decisiones este mes</span></div><div class="vd-stat vd-stat--action"><span class="vd-stat__value">00</span><span class="vd-stat__label">En la muestra sin revisar</span></div><div class="vd-stat"><span class="vd-stat__value">00</span><span class="vd-stat__label">Revisadas</span></div></div><div class="vd-tablecard"><table class="vd-table"><thead><tr><th scope="col" style="width: 14%;">Decisión</th><th scope="col" style="width: 22%;">Entidad</th><th scope="col" style="width: 12%;">Admin</th><th scope="col" style="width: 32%;">Qué decidió</th><th scope="col" style="width: 20%;">Estado</th></tr></thead><tbody>
+<tr><th scope="row"><a href="V3-RevisarDecision.html" class="vd-link">D-221</a></th><td>Alcaldía de Cali</td><td>A-03</td><td>No es la misma persona</td><td><span class="vd-badge vd-badge--ink">En muestra</span></td></tr>
+<tr><th scope="row">D-219</th><td>Gobierno nacional</td><td>A-07</td><td>Es la misma persona · unificado</td><td><span class="vd-badge vd-badge--ok">Validada</span></td></tr>
+<tr><th scope="row">D-214</th><td>Privado</td><td>A-11</td><td>No es la misma persona</td><td><span class="vd-badge vd-badge--stop">Alerta abierta</span></td></tr>
+<tr><th scope="row">D-208</th><td>Alcaldía de Cali</td><td>A-03</td><td>Es la misma persona · unificado</td><td><span class="vd-badge vd-badge--ok">Validada</span></td></tr>
+</tbody></table></div>
+</main>
+</div>
+</x-dc>
+</body>
+</html>

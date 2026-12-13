@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>L0 Ingreso al panel</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="../../styles/veridia.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; gap: 24px; padding: 24px; font-family: var(--font-sans); color: var(--text); background: var(--bg)">
+<section class="vd-hero" style="flex: 1; justify-content: space-between; padding: 48px; border-radius: var(--radius-xl)">
+<span style="display: inline-flex; align-self: flex-start; background: #ffffff; border-radius: var(--radius-pill); padding: 10px 18px"><img src="../../../public/brand/veridia-principal.svg" alt="Veridia" style="height: 30px; width: auto"></span>
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 520px">
+<h1 class="vd-hero__title" style="font-size: 44px; line-height: 1.1">Las entidades dicen qué entregaron.<br><span>Los comerciantes confirman qué recibieron.</span></h1>
+<span class="vd-hero__meta" style="font-size: 16px">Panel para entidades y veedurías.</span>
+</div>
+</section>
+<main style="width: 520px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<div style="width: 420px; background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-soft); padding: 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Ingresa a tu panel</h2>
+<p style="margin: 0; font-size: 15px; color: var(--text-muted)">Las cuentas las crea el operador de Veridia; no hay registro abierto.</p>
+<div class="vd-field"><span class="vd-field__label" style="font-size: 14px">Correo institucional</span><div class="vd-field__input" style="height: 48px; display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 15px; ">nombre@cali.gov.co</div></div>
+<div class="vd-field"><span class="vd-field__label" style="font-size: 14px">Código de 6 dígitos</span><div class="vd-field__input" style="height: 48px; display: flex; align-items: center; justify-content: space-between; color: var(--text-muted); font-size: 15px; ">Te lo enviamos al correo y al celular</div></div>
+<a href="A1-CargarLista.html" class="vd-btn vd-btn--primary vd-btn--block">Entrar<span class="vd-btn__go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<div style="border-radius: var(--radius-pill); border: 1.5px dashed var(--border-strong); padding: 8px 14px; display: flex; gap: 14px; font-size: 13px; color: var(--text-muted)"><span>Prototipo:</span><a href="A1-CargarLista.html" class="vd-link" style="font-size: 13px">Entrar como entidad</a><a href="V1-Bandeja.html" class="vd-link" style="font-size: 13px">Entrar como veeduría</a></div>
+<p style="margin: 0; font-size: 13px; color: var(--text-muted)">3 intentos y bloqueo temporal. Cada ingreso queda en la bitácora.</p>
+</div>
+</main>
+</div>
+</x-dc>
+</body>
+</html>

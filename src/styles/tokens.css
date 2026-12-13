@@ -1,0 +1,57 @@
+/*
+ * Tokens de Veridia. Fuente: design-handoff/design/styles/tokens.css.
+ * Mismos valores, con prefijo --vd- para no chocar con las variables de
+ * shadcn y Tailwind 4 (--border, --radius-*, --font-sans).
+ * Tipografía: Atkinson Hyperlegible Next en lugar de Inter (decisión de marca).
+ */
+:root {
+  --vd-brand-ink: #001e36;
+  --vd-brand-blue: #00439d;
+  /* Solo para el logo institucional: no se exponen al tema de Tailwind. */
+  --vd-brand-yellow: #fdc300;
+  --vd-brand-red: #ee0212;
+  --vd-hero-start: #001e36;
+  --vd-hero-end: #0b3a75;
+  --vd-on-hero-muted: #c3d0e3;
+  /* Segunda línea del título sobre hero (.vd-hero__title span en veridia.css). */
+  --vd-on-hero-accent: #9fc0ef;
+  --vd-tint: #e6eef9;
+  --vd-tint-strong: #d3e1f5;
+  --vd-ok: #176b3a;
+  --vd-ok-bg: #e6f4ea;
+  --vd-warn: #805400;
+  --vd-warn-bg: #fff2c6;
+  --vd-stop: #a12622;
+  --vd-stop-bg: #fdebea;
+  --vd-none: #475569;
+  --vd-none-bg: #eef2f7;
+  --vd-text: #14202b;
+  --vd-text-muted: #5a6675;
+  --vd-bg: #eef0f3;
+  --vd-surface: #ffffff;
+  --vd-border: #e2e7ee;
+  --vd-border-strong: #8592a0;
+  --vd-chat-bg: #eef0f3;
+  --vd-space-1: 4px;
+  --vd-space-2: 8px;
+  --vd-space-3: 12px;
+  --vd-space-4: 16px;
+  --vd-space-5: 20px;
+  --vd-space-6: 24px;
+  --vd-space-8: 32px;
+  --vd-space-10: 40px;
+  --vd-radius-sm: 12px;
+  --vd-radius-md: 16px;
+  --vd-radius-lg: 24px;
+  --vd-radius-xl: 32px;
+  --vd-radius-pill: 999px;
+  --vd-tap-min: 48px;
+  --vd-button-primary-h: 56px;
+  --vd-field-h: 56px;
+  --vd-icon-btn: 44px;
+  --vd-sidebar-w: 240px;
+  --vd-panel-w: 380px;
+  --vd-shadow-soft: 0 8px 24px rgba(0, 30, 54, 0.07);
+  --vd-shadow-float: 0 16px 40px rgba(0, 30, 54, 0.14);
+  --vd-font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}

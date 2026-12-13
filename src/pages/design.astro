@@ -1,0 +1,183 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { ComponentGallery } from '@/features/design-system/components/component-gallery';
+
+// Las clases van completas (no interpoladas) para que Tailwind las detecte.
+const colorGroups = [
+	{
+		title: 'Marca',
+		colors: [
+			{ name: 'brand-ink', swatch: 'bg-brand-ink' },
+			{ name: 'brand-blue', swatch: 'bg-brand-blue' },
+			{ name: 'hero-start → hero-end', swatch: 'bg-linear-135 from-hero-start to-hero-end' },
+			{ name: 'on-hero-muted', swatch: 'bg-on-hero-muted' },
+			{ name: 'tint', swatch: 'bg-tint' },
+			{ name: 'tint-strong', swatch: 'bg-tint-strong' },
+		],
+	},
+	{
+		title: 'Estados',
+		colors: [
+			{ name: 'ok', swatch: 'bg-ok' },
+			{ name: 'ok-bg', swatch: 'bg-ok-bg' },
+			{ name: 'warn', swatch: 'bg-warn' },
+			{ name: 'warn-bg', swatch: 'bg-warn-bg' },
+			{ name: 'stop', swatch: 'bg-stop' },
+			{ name: 'stop-bg', swatch: 'bg-stop-bg' },
+			{ name: 'none-fg', swatch: 'bg-none-fg' },
+			{ name: 'none-bg', swatch: 'bg-none-bg' },
+		],
+	},
+	{
+		title: 'Neutros',
+		colors: [
+			{ name: 'text', swatch: 'bg-text' },
+			{ name: 'text-muted', swatch: 'bg-text-muted' },
+			{ name: 'bg', swatch: 'bg-bg' },
+			{ name: 'surface', swatch: 'bg-surface' },
+			{ name: 'border', swatch: 'bg-border' },
+			{ name: 'border-strong', swatch: 'bg-border-strong' },
+		],
+	},
+];
+
+const typeScale = [
+	{ name: 'display · 28/34 · 600', className: 'text-display', sample: 'Revisar antes de pagar' },
+	{ name: 'title · 26/31 · 600', className: 'text-title', sample: 'Ingresa el código' },
+	{ name: 'status-title · 22/27 · 600', className: 'text-status-title', sample: 'No tiene apoyos incompatibles' },
+	{ name: 'heading · 17/24 · 600', className: 'text-heading', sample: 'Posibles duplicados por revisar' },
+	{ name: 'body · 16/24 · 400', className: 'text-body', sample: 'Lo enviamos al celular ***4521' },
+	{ name: 'label · 15/20 · 600', className: 'text-label', sample: 'Número de documento' },
+	{ name: 'help · 14/20 · 400', className: 'text-help text-text-muted', sample: 'Intento 1 de 3' },
+	{ name: 'caption · 13/18 · 500', className: 'text-caption', sample: 'VERDE' },
+	{ name: 'timer · 28/34 · 500', className: 'text-timer tabular-nums', sample: '04:59' },
+	{ name: 'stat · 32/38 · 500', className: 'text-stat tabular-nums', sample: '0.000' },
+];
+
+const radii = [
+	{ name: 'sm · 12', className: 'rounded-sm' },
+	{ name: 'md · 16', className: 'rounded-md' },
+	{ name: 'lg · 24', className: 'rounded-lg' },
+	{ name: 'xl · 32', className: 'rounded-xl' },
+	{ name: 'pill', className: 'rounded-pill' },
+];
+
+const logos = [
+	{ file: 'veridia-principal.svg', use: 'App, sidebar, ingreso' },
+	{ file: 'veridia-simbolo.svg', use: 'Header móvil' },
+	{ file: 'veridia-avatar.svg', use: 'Avatar de WhatsApp' },
+	{ file: 'veridia-institucional.svg', use: 'Solo pitch y convenios' },
+];
+---
+
+<BaseLayout title="Design system">
+	<main class="mx-auto flex max-w-7xl flex-col gap-10 p-5 md:p-10">
+		<header class="flex flex-col gap-2">
+			<img src="/brand/veridia-principal.svg" alt="Veridia" class="h-10 w-fit" />
+			<h1 class="text-display text-brand-ink">Design system</h1>
+			<p class="text-text-muted">Tokens de Veridia aplicados al tema de Tailwind y shadcn.</p>
+		</header>
+
+		<section class="flex flex-col gap-6">
+			<h2 class="text-heading">Color</h2>
+			{
+				colorGroups.map((group) => (
+					<div class="flex flex-col gap-3">
+						<h3 class="text-label text-text-muted">{group.title}</h3>
+						<ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+							{group.colors.map((color) => (
+								<li class="flex flex-col gap-2 rounded-lg bg-surface p-3 shadow-soft">
+									<div class:list={['h-16 rounded-md border border-border', color.swatch]} />
+									<code class="text-help">{color.name}</code>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</section>
+
+		<section class="flex flex-col gap-4">
+			<h2 class="text-heading">Tipografía · Atkinson Hyperlegible Next</h2>
+			<ul class="flex flex-col divide-y divide-border rounded-lg bg-surface shadow-soft">
+				{
+					typeScale.map((style) => (
+						<li class="flex flex-col gap-1 p-5 md:flex-row md:items-baseline md:gap-6">
+							<code class="w-56 shrink-0 text-help text-text-muted">{style.name}</code>
+							<span class={style.className}>{style.sample}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="flex flex-col gap-4">
+			<h2 class="text-heading">Radios</h2>
+			<ul class="flex flex-wrap gap-4">
+				{
+					radii.map((radius) => (
+						<li class="flex flex-col items-center gap-2">
+							<div class:list={['size-24 border-2 border-brand-blue bg-tint', radius.className]} />
+							<code class="text-help">{radius.name}</code>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="flex flex-col gap-4">
+			<h2 class="text-heading">Sombras</h2>
+			<div class="flex flex-wrap gap-6">
+				<div class="flex size-40 items-center justify-center rounded-lg bg-surface shadow-soft">
+					<code class="text-help">shadow-soft</code>
+				</div>
+				<div class="flex size-40 items-center justify-center rounded-lg bg-surface shadow-float">
+					<code class="text-help">shadow-float</code>
+				</div>
+				<div
+					class="relative flex h-40 w-72 flex-col justify-end overflow-hidden rounded-lg bg-linear-135 from-hero-start to-hero-end p-5 text-surface shadow-float"
+				>
+					<div class="absolute -top-10 -right-10 size-40 rounded-pill bg-surface/10"></div>
+					<span class="text-help text-on-hero-muted">Hero</span>
+					<span class="text-stat tabular-nums">1.248</span>
+				</div>
+			</div>
+		</section>
+
+		<section class="flex flex-col gap-4">
+			<h2 class="text-heading">Medidas</h2>
+			<div class="flex flex-wrap items-end gap-4">
+				<div class="flex size-tap items-center justify-center rounded-pill bg-tint-strong text-caption">48</div>
+				<div class="flex size-icon-btn items-center justify-center rounded-pill bg-tint-strong text-caption">44</div>
+				<div class="flex h-button w-64 items-center justify-center rounded-pill bg-brand-ink text-label text-surface">
+					Botón principal · 56
+				</div>
+				<div class="flex h-field w-64 items-center rounded-md border border-border-strong bg-surface px-4 text-text-muted">
+					Campo · 56
+				</div>
+			</div>
+		</section>
+
+		<section class="flex flex-col gap-4">
+			<h2 class="text-heading">Logos</h2>
+			<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				{
+					logos.map((logo) => (
+						<li class="flex flex-col gap-3 rounded-lg bg-surface p-5 shadow-soft">
+							<div class="flex h-24 items-center justify-center">
+								<img src={`/brand/${logo.file}`} alt={logo.file} class="max-h-full max-w-full" />
+							</div>
+							<code class="text-help">{logo.file}</code>
+							<span class="text-help text-text-muted">{logo.use}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="flex flex-col gap-6 border-t border-border pt-10">
+			<h2 class="text-display text-brand-ink">Componentes</h2>
+			<ComponentGallery client:load />
+		</section>
+	</main>
+</BaseLayout>

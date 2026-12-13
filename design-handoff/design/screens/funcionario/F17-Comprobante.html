@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>F17 Comprobante</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="../../styles/veridia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: var(--font-sans); color: var(--text); display: flex; flex-direction: column; overflow: hidden">
+<header style="padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<img src="../../../public/brand/veridia-simbolo.svg" alt="Veridia" style="height: 30px; width: auto">
+<span class="vd-conn"><span class="vd-conn__dot"></span>En línea</span>
+</header>
+<main style="flex: 1; min-height: 0; padding: 8px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: 16px"><span style="width: 80px; height: 80px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: inline-flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em">Entrega registrada</h1><p style="margin: 0; font-size: 15px; color: var(--text-muted)">Mercado · Alcaldía de Cali · Hoy 10:42</p></div><div style="background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; font-size: 15px"><strong style="font-weight: 600">Comprobante E-7F3A</strong><span style="color: var(--text-muted); font-size: 14px">Enviado por SMS al celular ··· 4521</span></div><div style="background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; font-size: 15px"><strong style="font-weight: 600">Le pediremos confirmar</strong><span style="color: var(--text-muted); font-size: 14px">Sí · No · Recibí menos · Me pidieron algo</span></div>
+</main>
+<footer style="padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<a href="F07-Buscar.html" class="vd-btn vd-btn--primary vd-btn--block">Siguiente persona<span class="vd-btn__go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a href="F06-Jornada.html" class="vd-btn vd-btn--block">Volver a la jornada</a>
+</footer>
+</div>
+</x-dc>
+</body>
+</html>
