@@ -31,6 +31,7 @@ type ApiRequestOptions<T> = Omit<RequestInit, 'body'> & {
 /**
  * Único punto de salida HTTP hacia el backend. Nunca uses `fetch` directo en componentes.
  * - Antepone PUBLIC_API_URL y envía cookies (`credentials: 'include'`) para la sesión de Better Auth.
+ *   Las rutas con token Bearer (panel, operador) pasan `credentials: 'omit'`.
  * - Convierte respuestas no-2xx y fallos de red en `ApiError`.
  */
 export async function apiFetch<T = unknown>(path: string, options: ApiRequestOptions<T> = {}): Promise<T> {
@@ -39,8 +40,8 @@ export async function apiFetch<T = unknown>(path: string, options: ApiRequestOpt
 	let response: Response;
 	try {
 		response = await fetch(new URL(path, env.PUBLIC_API_URL), {
-			...init,
 			credentials: 'include',
+			...init,
 			headers: {
 				Accept: 'application/json',
 				...(body !== undefined && { 'Content-Type': 'application/json' }),

@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { EntityAlertsPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Alertas de tu entidad">
+	<EntityAlertsPage client:only="react" />
+</BaseLayout>

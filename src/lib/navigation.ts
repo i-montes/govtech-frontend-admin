@@ -10,6 +10,16 @@ export function replaceWith(url: string) {
 	window.location.replace(url);
 }
 
+/** Parámetros de la URL actual (`?pago=P-0412`). */
+export function currentSearch() {
+	return window.location.search;
+}
+
+/** Ruta actual, para volver a ella tras ingresar (`next`). */
+export function currentPath() {
+	return window.location.pathname + window.location.search;
+}
+
 /**
  * Ruta interna segura a partir del parámetro `next`. Evita open redirects:
  * solo acepta rutas relativas al sitio, no `//otro-dominio` ni `/\otro-dominio`.

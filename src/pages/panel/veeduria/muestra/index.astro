@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { SamplePage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Muestra para llamar">
+	<SamplePage client:only="react" />
+</BaseLayout>

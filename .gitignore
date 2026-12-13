@@ -32,3 +32,8 @@ worker-configuration.d.ts
 
 # cf CLI build output, types and local state
 .cloudflare/
+
+# Carpeta de Handoff
+design-handoff/
+NOTAS-PARA-CONTINUAR.md
+

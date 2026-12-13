@@ -16,6 +16,16 @@ describe('apiFetch', () => {
 		expect(init?.credentials).toBe('include');
 	});
 
+	test('permite no enviar cookies en las rutas con token Bearer', async () => {
+		server.use(http.get(`${API_URL}/panel/sesion`, () => HttpResponse.json({ ok: true })));
+		const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+		await apiFetch('/panel/sesion', { credentials: 'omit', headers: { Authorization: 'Bearer vsp_x' } });
+		const [, init] = fetchSpy.mock.calls[0]!;
+		expect(init?.credentials).toBe('omit');
+		expect(new Headers(init?.headers).get('authorization')).toBe('Bearer vsp_x');
+	});
+
 	test('serializa el body como JSON', async () => {
 		server.use(
 			http.post(`${API_URL}/items`, async ({ request }) => {

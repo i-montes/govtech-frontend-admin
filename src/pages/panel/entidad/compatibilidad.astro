@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { CompatibilityPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Tabla de compatibilidad">
+	<CompatibilityPage client:only="react" />
+</BaseLayout>

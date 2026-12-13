@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { DecisionReviewPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Revisar decisión">
+	<DecisionReviewPage client:only="react" />
+</BaseLayout>

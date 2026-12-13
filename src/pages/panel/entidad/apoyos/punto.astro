@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { PointFormPage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Agregar punto de entrega">
+	<PointFormPage client:only="react" />
+</BaseLayout>

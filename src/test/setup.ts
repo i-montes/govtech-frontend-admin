@@ -14,6 +14,19 @@ server.events.on('request:unhandled', ({ request }) => {
 	unhandled.push(`${request.method} ${request.url}`);
 });
 
+// jsdom no implementa elementFromPoint; input-otp lo usa para detectar gestores de contraseñas.
+document.elementFromPoint ??= () => null;
+// jsdom tampoco implementa scrollTo (la app sube al inicio al cambiar de pantalla).
+window.scrollTo = () => {};
+// jsdom no implementa ResizeObserver; Radix lo usa para medir controles como la casilla de verificación.
+// jsdom no dibuja en canvas: sin contexto 2D, la firma solo registra que hubo trazo.
+HTMLCanvasElement.prototype.getContext = () => null;
+globalThis.ResizeObserver ??= class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+};
+
 afterEach(() => {
 	server.resetHandlers();
 	cleanup();

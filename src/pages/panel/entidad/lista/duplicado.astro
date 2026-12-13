@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { DuplicatePage } from '@/features/panel/components/panel-pages';
+---
+
+<BaseLayout title="Revisar posible duplicado">
+	<DuplicatePage client:only="react" />
+</BaseLayout>

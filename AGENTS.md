@@ -35,6 +35,8 @@ src/
 ├── layouts/               base-layout.astro (html, estilos globales), admin-layout.astro
 ├── components/
 │   ├── ui/                shadcn generado por CLI. NO editar a mano.
+│   ├── veridia/           Design system de Veridia: envuelve a shadcn con los
+│                          tokens y variantes del diseño (button, status-card, ...)
 │   └── shared/            Componentes propios reutilizables en todo el proyecto
 │                          (query-status, auth-guard, ...)
 ├── features/<feature>/    Un módulo por dominio del negocio
@@ -52,8 +54,11 @@ src/
 │   └── utils.ts           cn()
 ├── stores/                Stores globales de Zustand (ui-store, ...)
 ├── test/                  Setup de pruebas: servidor MSW, handlers de auth, renderWithSWR
+├── styles/tokens.css      Tokens de Veridia (--vd-*). Fuente: design-handoff/
 └── styles/global.css      Tailwind + tema de shadcn (variables CSS)
 ```
+
+`design-handoff/` es la referencia del diseño aprobado (pantallas HTML, PNG, guías de componentes). No se despliega ni se importa desde `src/`.
 
 `src/features/users/` es un **ejemplo en borrador** del patrón completo; úsalo de plantilla y reemplázalo cuando exista el contrato real del backend.
 
@@ -65,8 +70,9 @@ Reglas de ubicación:
 ## 3. Componentes y estilos
 
 - **Todo componente visual se construye con shadcn/ui + Tailwind.** Antes de crear algo, revisa si existe en `components/ui/` o en el registro de shadcn (`pnpm dlx shadcn@latest add <componente>`).
-- **No edites `src/components/ui/`.** Para variantes o composición, crea un componente en `components/shared/` que envuelva al de shadcn. (Así se puede actualizar shadcn sin perder cambios.)
+- **No edites `src/components/ui/`.** Para variantes o composición, crea un componente en `components/shared/` que envuelva al de shadcn. (Así se puede actualizar shadcn sin perder cambios.) Los componentes del design system de Veridia van en `components/veridia/` y se revisan contra `design-handoff/design/components/<Nombre>.md`.
 - Solo clases de Tailwind. Nada de CSS suelto, `style={{}}`, CSS modules ni otras librerías de estilos. Combina clases con `cn()`.
+- `cn()` viene de `src/lib/cn.ts`, configurado con los tokens de Veridia. `astro.config.mjs` redirige ahí todo `import ... from 'cn'` (también los de shadcn). Si agregas un tamaño de texto, radio, sombra o medida a `@theme` en `global.css`, agrégalo también en `src/lib/cn.ts`: si no, `cn()` puede borrar la clase al combinarla.
 - Usa los tokens del tema (`bg-background`, `text-muted-foreground`, `bg-primary`, `border`, ...), nunca colores fijos como `bg-[#123456]` o `bg-blue-500`. Los cambios de tema van en las variables de `global.css`.
 - Formularios con los componentes `Field*` de shadcn + react-hook-form + Zod (ver `features/auth/components/login-form.tsx`).
 - Accesibilidad: cada input con su `label`, `aria-invalid` en errores, botones con texto o `aria-label`.
