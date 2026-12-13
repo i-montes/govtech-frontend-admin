@@ -454,6 +454,7 @@ describe('verificar, registrar y comprobante', () => {
 
 		expect(await screen.findByText('Comerciante bloqueado por 2 horas')).toBeInTheDocument();
 		expect(screen.getByRole('timer')).toHaveTextContent(/1:59:5\d|2:00:00/);
+		expect(screen.getByText(/actualizarlo por el WhatsApp de Verídia/)).toBeInTheDocument();
 
 		// Volver a F14 con el mismo comerciante lleva otra vez al bloqueo.
 		act(() => useFuncionarioStore.getState().navigate('F14'));

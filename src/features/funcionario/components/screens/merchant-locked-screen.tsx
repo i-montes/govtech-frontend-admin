@@ -41,7 +41,7 @@ export function MerchantLockedScreen() {
 			</InfoCard>
 			<Timer label="Podrá intentar de nuevo en" seconds={secondsLeft} />
 			<p className="text-help text-text-muted">
-				Si el comerciante cambió de celular, debe actualizarlo por el WhatsApp de Veridia antes de volver al punto.
+				Si el comerciante cambió de celular, debe actualizarlo por el WhatsApp de Verídia antes de volver al punto.
 			</p>
 		</ScreenFrame>
 	);
