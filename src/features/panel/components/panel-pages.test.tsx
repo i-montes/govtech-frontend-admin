@@ -1,10 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { ApiError } from '@/lib/api/client';
 import { navigateTo, replaceWith } from '@/lib/navigation';
-import { createDemoPanelAuth, DEMO_PANEL_CODE, demoPanelAccounts, demoPanelAuth, type PanelAuth } from '../auth';
+import { panelHandlers } from '@/test/panel-handlers';
+import { API_URL, server } from '@/test/server';
+import { DEMO_PANEL_CODE, demoPanelAccounts, httpPanelAuth } from '../auth';
 import { getPayment } from '../payments';
 import { loadPanelSession, savePanelSession } from '../session';
 import { PaymentResultPage, PaymentReviewPage, PaymentsPage } from './panel-pages';
@@ -17,8 +19,8 @@ vi.mock('@/lib/navigation', async (importOriginal) => ({
 }));
 
 async function signIn(role: keyof typeof demoPanelAccounts) {
-	// Una demo nueva: la de la app tiene el límite de 5 por minuto.
-	const auth = createDemoPanelAuth();
+	// Por la red simulada, como lo hace la pantalla de ingreso.
+	const auth = httpPanelAuth;
 	const request = await auth.requestCode(demoPanelAccounts[role]);
 	if (request.status !== 'sent') throw new Error('sin código');
 	const result = await auth.verifyCode({ requestId: request.requestId, code: DEMO_PANEL_CODE });
@@ -38,6 +40,7 @@ describe('marco del panel', () => {
 		vi.mocked(navigateTo).mockClear();
 		vi.mocked(replaceWith).mockClear();
 		sessionStorage.clear();
+		server.use(...panelHandlers());
 	});
 
 	test('sin sesión manda al ingreso y recuerda a dónde iba', async () => {
@@ -75,11 +78,12 @@ describe('marco del panel', () => {
 	});
 
 	test('una sesión que el servidor ya no acepta se borra y vuelve al ingreso', async () => {
-		await signIn('entidad');
-		const rejecting: PanelAuth = { ...demoPanelAuth, getSession: async () => null };
+		const session = await signIn('entidad');
+		// El servidor ya la revocó (vencida o cerrada en otra pestaña).
+		await httpPanelAuth.closeSession(session.token);
 		at('/panel/entidad/pagos');
 		render(
-			<PanelShell role="entidad" current="/panel/entidad/pagos" auth={rejecting}>
+			<PanelShell role="entidad" current="/panel/entidad/pagos">
 				contenido
 			</PanelShell>,
 		);
@@ -91,14 +95,9 @@ describe('marco del panel', () => {
 
 	test('sin conexión lo dice en vez de mostrar el panel', async () => {
 		await signIn('entidad');
-		const offline: PanelAuth = {
-			...demoPanelAuth,
-			getSession: async () => {
-				throw new ApiError('sin red', 0);
-			},
-		};
+		server.use(http.get(`${API_URL}/panel/sesion`, () => HttpResponse.error()));
 		render(
-			<PanelShell role="entidad" current="/panel/entidad/pagos" auth={offline}>
+			<PanelShell role="entidad" current="/panel/entidad/pagos">
 				contenido
 			</PanelShell>,
 		);
@@ -115,7 +114,7 @@ describe('marco del panel', () => {
 
 		await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('/panel/ingreso'));
 		expect(loadPanelSession()).toBeNull();
-		expect(await demoPanelAuth.getSession(session.token)).toBeNull();
+		expect(await httpPanelAuth.getSession(session.token)).toBeNull();
 	});
 });
 
@@ -124,6 +123,7 @@ describe('pagos a billetera', () => {
 		vi.mocked(navigateTo).mockClear();
 		vi.mocked(replaceWith).mockClear();
 		sessionStorage.clear();
+		server.use(...panelHandlers());
 		await signIn('entidad');
 	});
 

@@ -7,10 +7,10 @@ import { z } from 'zod';
 const envSchema = z.object({
 	PUBLIC_API_URL: z.url(),
 	/**
-	 * Ingreso al panel: `demo` responde en el navegador con la forma de la API (cuentas
-	 * de prueba, código 123456); `api` llama al backend real (requiere CORS en /panel).
+	 * Ingreso al panel: `api` llama al backend real; `demo` responde en el navegador
+	 * con la forma de la API (cuentas de prueba, código 123456), para presentar sin red.
 	 */
-	PUBLIC_PANEL_AUTH: z.enum(["demo", "api"]).default("demo"),
+	PUBLIC_PANEL_AUTH: z.enum(["demo", "api"]).default("api"),
 });
 
 export const env = envSchema.parse({

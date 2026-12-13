@@ -201,8 +201,12 @@ interface DemoRequest {
 	expiresAt: number;
 }
 
-/** Crea una demo independiente (las pruebas usan una nueva cada vez). */
-export function createDemoPanelAuth(now: () => number = Date.now): PanelAuth {
+/**
+ * Crea una demo independiente (las pruebas usan una nueva cada vez).
+ * `restoreFromTab`: acepta la sesión guardada en la pestaña (la demo en el navegador
+ * se recarga en cada página); el backend simulado de las pruebas no lo hace.
+ */
+export function createDemoPanelAuth(now: () => number = Date.now, { restoreFromTab = true } = {}): PanelAuth {
 	const requests = new Map<string, DemoRequest>();
 	const sessions = new Map<string, { user: ApiPanelUser; expiresAt: number }>();
 	const revoked = new Set<string>();
@@ -272,7 +276,7 @@ export function createDemoPanelAuth(now: () => number = Date.now): PanelAuth {
 	 * como haría el servidor con una sesión viva.
 	 */
 	function restoreDemoSession(token: string) {
-		if (revoked.has(token)) return null;
+		if (!restoreFromTab || revoked.has(token)) return null;
 		const stored = loadPanelSession();
 		if (stored?.token !== token) return null;
 		const account = Object.values(demoUsers).find((a) => toUser(a.user).role === stored.user.role);

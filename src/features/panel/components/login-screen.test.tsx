@@ -1,9 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { navigateTo } from '@/lib/navigation';
-import { createDemoPanelAuth } from '../auth';
+import { panelHandlers } from '@/test/panel-handlers';
+import { API_URL, server } from '@/test/server';
 import { loadPanelSession } from '../session';
 import { LoginScreen } from './login-screen';
 
@@ -14,7 +16,7 @@ vi.mock('@/lib/navigation', async (importOriginal) => ({
 
 function setup() {
 	const user = userEvent.setup();
-	render(<LoginScreen auth={createDemoPanelAuth()} />);
+	render(<LoginScreen />);
 	return {
 		user,
 		email: () => screen.getByLabelText('Correo institucional'),
@@ -28,6 +30,7 @@ describe('L0 · ingreso al panel', () => {
 		vi.mocked(navigateTo).mockClear();
 		sessionStorage.clear();
 		window.history.pushState({}, '', '/panel/ingreso');
+		server.use(...panelHandlers());
 	});
 
 	test('valida el correo antes de pedir el código', async () => {
@@ -104,12 +107,30 @@ describe('L0 · ingreso al panel', () => {
 		expect(code()).toBeDisabled();
 	});
 
-	test('los accesos de prototipo entran con cada cuenta de prueba', async () => {
-		const { user } = setup();
-		await user.click(screen.getByRole('button', { name: 'Entrar como veeduría' }));
+	test('la veeduría entra a su bandeja', async () => {
+		const { user, email, enter } = setup();
+		await user.type(email(), 'veeduria.demo@veridia.example');
+		await enter();
+		await user.type(await screen.findByLabelText('Código de 6 dígitos'), '123456');
+		await enter();
 
 		await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('/panel/veeduria/bandeja'));
 		expect(loadPanelSession()?.user).toEqual({ name: 'Veeduría Demo', role: 'veeduria', entity: null });
+	});
+
+	test('no muestra accesos de prototipo', () => {
+		setup();
+		expect(screen.queryByText('Prototipo:')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: /Entrar como/ })).not.toBeInTheDocument();
+	});
+
+	test('sin conexión lo dice', async () => {
+		server.use(http.post(`${API_URL}/panel/sesion/codigo`, () => HttpResponse.error()));
+		const { user, email, enter } = setup();
+		await user.type(email(), 'admin.demo@cali.gov.co');
+		await enter();
+
+		expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor');
 	});
 
 	test('con demasiados intentos pide esperar un minuto', async () => {

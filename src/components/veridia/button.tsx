@@ -12,12 +12,12 @@ const base =
 
 const variantClasses: Record<ButtonVariant, string> = {
 	primary:
-		'min-h-button justify-between bg-linear-120 from-hero-start to-hero-end pr-2 text-heading text-surface shadow-float hover:bg-transparent hover:opacity-95',
+		'min-h-button justify-between bg-linear-120 from-hero-start to-hero-end pr-2 text-heading text-surface shadow-float hover:bg-transparent hover:text-surface hover:opacity-95',
 	/** Acción principal del panel de escritorio: sólida, sin flecha (A2, A2a). */
-	ink: 'min-h-12 bg-brand-ink text-surface hover:bg-brand-ink hover:opacity-90',
+	ink: 'min-h-12 bg-brand-ink text-surface hover:bg-brand-ink hover:text-surface hover:opacity-90',
 	secondary: 'bg-surface text-text shadow-soft hover:bg-tint',
 	ghost: 'border-[1.5px] border-border-strong bg-transparent text-text hover:bg-surface',
-	danger: 'border-[1.5px] border-stop bg-surface text-stop hover:bg-stop-bg',
+	danger: 'border-[1.5px] border-stop bg-surface text-stop hover:bg-stop-bg hover:text-stop',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

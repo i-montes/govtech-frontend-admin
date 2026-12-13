@@ -49,7 +49,7 @@ function DecisionButtons({ row, decision, onDecide }: { row: Row; decision?: Dec
 			onClick={() => onDecide(value)}
 			className={cn(
 				'min-h-9 rounded-sm px-3',
-				decision === value && 'border-brand-ink bg-brand-ink text-surface hover:bg-brand-ink',
+				decision === value && 'border-brand-ink bg-brand-ink text-surface hover:bg-brand-ink hover:text-surface',
 			)}
 		>
 			{label}

@@ -7,7 +7,7 @@ import { Button } from '@/components/veridia/button';
 import { TextField } from '@/components/veridia/field';
 import { ApiError } from '@/lib/api/client';
 import { currentSearch, getSafeNext, navigateTo } from '@/lib/navigation';
-import { DEMO_PANEL_CODE, demoPanelAccounts, panelAuth, type PanelAuth, type PanelCodeRequest } from '../auth';
+import { panelAuth, type PanelAuth, type PanelCodeRequest } from '../auth';
 import { panelCodeSchema, panelEmailSchema } from '../schemas';
 import { roleHome, savePanelSession } from '../session';
 
@@ -22,7 +22,7 @@ function attemptsText(left: number) {
 }
 
 interface LoginScreenProps {
-	/** Las pruebas pasan una demo nueva; la app usa la de `PUBLIC_PANEL_AUTH`. */
+	/** Por defecto el de `PUBLIC_PANEL_AUTH` (el backend real). */
 	auth?: PanelAuth;
 }
 
@@ -74,24 +74,6 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 				return;
 			}
 			await enter(request.requestId, code.data);
-		} catch (error) {
-			if (error instanceof ApiError && error.isNetworkError) {
-				setMessage(NETWORK_ERROR);
-				return;
-			}
-			throw error;
-		}
-	}
-
-	async function enterAsDemo(email: string) {
-		setMessage(null);
-		try {
-			const result = await auth.requestCode(email);
-			if (result.status === 'rate-limited') {
-				setMessage(RATE_LIMITED);
-				return;
-			}
-			await enter(result.requestId, DEMO_PANEL_CODE);
 		} catch (error) {
 			if (error instanceof ApiError && error.isNetworkError) {
 				setMessage(NETWORK_ERROR);
@@ -172,25 +154,6 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 						</Button>
 					</form>
 
-					<div
-						className="flex items-start gap-3.5 rounded-pill border-[1.5px] border-dashed border-border-strong px-3.5 py-2 text-caption font-normal text-text-muted"
-					>
-						<span>Prototipo:</span>
-						<button
-							type="button"
-							onClick={() => enterAsDemo(demoPanelAccounts.entidad)}
-							className="min-h-9 text-left leading-tight font-semibold text-brand-blue hover:underline"
-						>
-							Entrar como entidad
-						</button>
-						<button
-							type="button"
-							onClick={() => enterAsDemo(demoPanelAccounts.veeduria)}
-							className="min-h-9 text-left leading-tight font-semibold text-brand-blue hover:underline"
-						>
-							Entrar como veeduría
-						</button>
-					</div>
 					<p className="text-caption font-normal text-text-muted">
 						3 intentos y bloqueo temporal. Cada ingreso queda en la bitácora.
 					</p>
