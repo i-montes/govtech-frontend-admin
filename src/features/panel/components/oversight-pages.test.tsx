@@ -41,8 +41,8 @@ describe('V1 · bandeja', () => {
 		render(<InboxPage />);
 
 		const table = await screen.findByRole('table', { name: 'Alertas de todas las entidades' });
-		expect(within(table).getAllByRole('row')).toHaveLength(9);
-		expect(screen.getByText('Abiertas sin respuesta').previousSibling).toHaveTextContent('6');
+		expect(within(table).getAllByRole('row')).toHaveLength(10);
+		expect(screen.getByText('Abiertas sin respuesta').previousSibling).toHaveTextContent('7');
 		expect(screen.getByText('Auditadas este mes').previousSibling).toHaveTextContent('2');
 		expect(within(table).getByRole('link', { name: 'E-7F3A' })).toHaveAttribute('href', '/panel/veeduria/caso?codigo=E-7F3A');
 		expect(within(table).getByRole('link', { name: 'E-91B0' })).toHaveAttribute('href', '/panel/veeduria/cobro?codigo=E-91B0');

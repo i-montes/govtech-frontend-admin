@@ -19,7 +19,7 @@ beforeEach(() => sessionStorage.clear());
 describe('bandeja de la veeduría', () => {
 	test('por defecto oculta las auditadas', () => {
 		const codes = listAlerts().map((a) => a.code);
-		expect(codes).toHaveLength(8);
+		expect(codes).toHaveLength(9);
 		expect(codes).not.toContain('E-5B77');
 		expect(codes).not.toContain('D-214');
 	});
@@ -34,9 +34,9 @@ describe('bandeja de la veeduría', () => {
 	});
 
 	test('las cifras no dependen de los filtros y siguen las decisiones', () => {
-		expect(alertCounts()).toEqual({ open: 6, answered: 2, audited: 2 });
+		expect(alertCounts()).toEqual({ open: 7, answered: 2, audited: 2 });
 		auditCase('E-7F3A', 'Revisé la foto del punto');
-		expect(alertCounts()).toEqual({ open: 6, answered: 1, audited: 3 });
+		expect(alertCounts()).toEqual({ open: 7, answered: 1, audited: 3 });
 		expect(listAlerts().map((a) => a.code)).not.toContain('E-7F3A');
 	});
 
@@ -89,6 +89,6 @@ describe('V2b · posible cobro indebido', () => {
 
 	test('un estado dañado en el navegador se ignora', () => {
 		sessionStorage.setItem('veridia-demo-veeduria', '{no es json');
-		expect(listAlerts()).toHaveLength(8);
+		expect(listAlerts()).toHaveLength(9);
 	});
 });

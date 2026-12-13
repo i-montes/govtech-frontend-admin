@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 import {
+	DEMO_ENTITY,
 	deliveryCase,
+	entityResponses,
 	oversightAlerts,
 	type AlertStatus,
 	type CaseEvent,
@@ -27,11 +29,12 @@ const stateSchema = z.object({
 		z.object({ action: z.enum(['contact', 'refer']), note: z.string(), at: z.string() }),
 	),
 	personalDataViews: z.array(z.object({ code: z.string(), reason: z.string(), at: z.string() })),
+	responses: z.record(z.string(), z.string()).default({}),
 });
 type OversightState = z.infer<typeof stateSchema>;
 
 const KEY = 'veridia-demo-veeduria';
-const empty: OversightState = { status: {}, events: {}, chargeActions: {}, personalDataViews: [] };
+const empty: OversightState = { status: {}, events: {}, chargeActions: {}, personalDataViews: [], responses: {} };
 
 function load(): OversightState {
 	const raw = sessionStorage.getItem(KEY);
@@ -142,4 +145,35 @@ export function saveChargeAction(code: string, action: ChargeAction, note: strin
 
 export function chargeActionFor(code: string) {
 	return load().chargeActions[code] ?? null;
+}
+
+/* ---------- A6 · alertas de la entidad ---------- */
+
+/** Las alertas de su entidad, sin las que solo ve la veeduría. */
+export function entityAlerts(): OversightAlert[] {
+	return listAlerts({ entity: DEMO_ENTITY, kind: ALL, status: 'all' }).filter((alert) => !alert.watchdogOnly);
+}
+
+export function entityAlertCounts() {
+	const alerts = entityAlerts();
+	const count = (status: AlertStatus) => alerts.filter((a) => a.status === status).length;
+	return { open: count('open'), answered: count('answered'), audited: count('audited') };
+}
+
+export function entityResponse(code: string): string | null {
+	return load().responses[code] ?? entityResponses[code] ?? null;
+}
+
+/**
+ * La entidad responde una alerta abierta. No la edita, no la borra ni la cierra:
+ * pasa a "Respondida" y la veeduría la audita.
+ */
+export function respondToAlert(code: string, response: string, now = new Date()) {
+	const alert = entityAlerts().find((a) => a.code === code);
+	if (!alert || alert.status !== 'open') throw new Error('La alerta no está abierta');
+	const state = load();
+	state.status[code] = 'answered';
+	state.responses[code] = response;
+	addEvent(state, code, { title: 'Respuesta de la entidad', meta: `${dayTimeLabel(now.toISOString(), now)} · “${response}”` });
+	save(state);
 }

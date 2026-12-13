@@ -1,4 +1,5 @@
 import { compatibilityResponse, fetchWorkdayList, workdayResponse } from '@/mocks/operator-api';
+import { cityZones } from '@/lib/zones';
 import { demoCodes, workday as demoWorkday } from '@/mocks/workday';
 import { listKey } from './list-key';
 import {
@@ -147,10 +148,7 @@ export function evaluate(entryKey: string | null): { entry: ListEntry | undefine
 
 /** Comunas y zona rural del municipio del punto, para el prerregistro. */
 export function getZones(): ReadonlyArray<{ value: string; label: string }> {
-	return [
-		...Array.from({ length: 22 }, (_, index) => ({ value: `comuna-${index + 1}`, label: `Comuna ${index + 1}` })),
-		{ value: 'rural', label: 'Zona rural' },
-	];
+	return cityZones;
 }
 
 /**

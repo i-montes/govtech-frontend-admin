@@ -18,23 +18,30 @@ export interface OversightAlert {
 	origin: AlertOrigin;
 	status: AlertStatus;
 	detail: AlertDetail;
-	/** Solo la ve la veeduría (denuncias de cobro). */
+	/** Solo la ve la veeduría: denuncias de cobro y alertas sobre lo que hizo la entidad. */
 	watchdogOnly?: boolean;
+	/** Fecha corta de la alerta ('hoy' o '9 dic'). */
+	date: string;
+	/** Lo que ve la entidad al abrirla (A6). */
+	summary?: { context: string; detail: string };
+	/** Lleva a la pantalla que la resuelve (falta regla → compatibilidad). */
+	fix?: { label: string; href: string };
 }
 
 export const oversightEntities = ['Alcaldía de Cali', 'Gobierno nacional', 'Privado'] as const;
 
 export const oversightAlerts: ReadonlyArray<OversightAlert> = [
-	{ code: 'E-7F3A', type: 'Entrega no reconocida', kind: 'Entrega no reconocida', entity: 'Alcaldía de Cali', origin: 'Comerciante', status: 'answered', detail: 'case' },
-	{ code: 'E-91B0', type: 'Posible cobro indebido · solo veeduría', kind: 'Posible cobro indebido', entity: 'Gobierno nacional', origin: 'Comerciante', status: 'open', detail: 'charge', watchdogOnly: true },
-	{ code: 'P-7C11', type: 'Pago no reconocido: "No me llegó"', kind: 'Pago no reconocido', entity: 'Alcaldía de Cali', origin: 'Comerciante', status: 'open', detail: null },
-	{ code: 'P-0412', type: '12 pagos aprobados en amarillo', kind: 'Pagos en amarillo', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'open', detail: null },
-	{ code: 'T-0004', type: 'Cambio en la tabla de compatibilidad (v4)', kind: 'Cambio en la tabla de compatibilidad', entity: 'Gobierno nacional', origin: 'Sistema', status: 'open', detail: null },
-	{ code: 'S-1102', type: 'Sin respaldo en censos', kind: 'Sin respaldo en censos', entity: 'Privado', origin: 'Sistema', status: 'open', detail: null },
-	{ code: 'S-1104', type: 'Muchos códigos verificados en minutos', kind: 'Muchos códigos verificados', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'open', detail: null },
-	{ code: 'E-4D58', type: 'Sin confirmación tras 72 h', kind: 'Sin confirmación', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'answered', detail: null },
-	{ code: 'E-5B77', type: 'La llamada de la veeduría no coincide', kind: 'Llamada que no coincide', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'audited', detail: null },
-	{ code: 'D-214', type: 'Decisión de duplicado en revisión', kind: 'Decisión de duplicado', entity: 'Privado', origin: 'Sistema', status: 'audited', detail: null },
+	{ code: 'E-7F3A', type: 'Entrega no reconocida', kind: 'Entrega no reconocida', entity: 'Alcaldía de Cali', origin: 'Comerciante', status: 'answered', detail: 'case', date: '9 dic', summary: { context: 'Mercado · Punto Centro · 9 dic', detail: 'El comerciante respondió: “No lo recibí”.' } },
+	{ code: 'E-91B0', type: 'Posible cobro indebido · solo veeduría', kind: 'Posible cobro indebido', entity: 'Gobierno nacional', origin: 'Comerciante', status: 'open', detail: 'charge', watchdogOnly: true, date: '8 dic' },
+	{ code: 'P-7C11', type: 'Pago no reconocido: "No me llegó"', kind: 'Pago no reconocido', entity: 'Alcaldía de Cali', origin: 'Comerciante', status: 'open', detail: null, date: 'hoy', summary: { context: 'Apoyo en dinero · billetera ···· 7721 · hoy', detail: 'El comerciante respondió: “No me llegó”.' } },
+	{ code: 'P-0412', type: '12 pagos aprobados en amarillo', kind: 'Pagos en amarillo', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'open', detail: null, date: 'hoy', watchdogOnly: true },
+	{ code: 'T-0004', type: 'Cambio en la tabla de compatibilidad (v4)', kind: 'Cambio en la tabla de compatibilidad', entity: 'Gobierno nacional', origin: 'Sistema', status: 'open', detail: null, date: '11 dic' },
+	{ code: 'S-1102', type: 'Sin respaldo en censos', kind: 'Sin respaldo en censos', entity: 'Privado', origin: 'Sistema', status: 'open', detail: null, date: '10 dic' },
+	{ code: 'S-1104', type: 'Muchos códigos verificados en minutos', kind: 'Muchos códigos verificados', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'open', detail: null, date: 'hoy', watchdogOnly: true },
+	{ code: 'E-4D58', type: 'Sin confirmación tras 72 h', kind: 'Sin confirmación', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'answered', detail: null, date: '5 dic', summary: { context: 'Kit de trabajo · Punto Siloé · 2 dic', detail: 'El comerciante no confirmó la entrega en 72 horas.' } },
+	{ code: 'E-5B77', type: 'La llamada de la veeduría no coincide', kind: 'Llamada que no coincide', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'audited', detail: null, date: '7 dic', summary: { context: 'Mercado · Punto Centro · 6 dic', detail: 'En la llamada de la veeduría el comerciante dijo otro apoyo.' } },
+	{ code: 'D-214', type: 'Decisión de duplicado en revisión', kind: 'Decisión de duplicado', entity: 'Privado', origin: 'Sistema', status: 'audited', detail: null, date: '10 dic' },
+	{ code: 'R-0042', type: 'Falta regla: Kit de trabajo × Dinero', kind: 'Falta regla de compatibilidad', entity: 'Alcaldía de Cali', origin: 'Sistema', status: 'open', detail: null, date: 'hoy', summary: { context: 'Kit de trabajo × Dinero · hoy', detail: 'Una persona con Kit de trabajo salió en amarillo porque no hay regla para Dinero.' }, fix: { label: 'Ir a la tabla de compatibilidad', href: '/panel/entidad/compatibilidad?recibio=kit&recibir=dinero' } },
 ];
 
 export interface CaseEvent {
@@ -74,3 +81,13 @@ export const chargeCase = {
 		{ officer: 'F-029 · Punto móvil', deliveries: 31, chargeReports: 0, notReceived: 0 },
 	],
 } as const;
+
+/** Entidad de las cuentas de prueba: la que ve sus alertas en A6. */
+export const DEMO_ENTITY = 'Alcaldía de Cali';
+
+/** Respuestas que la entidad ya había dado antes de la demo. */
+export const entityResponses: Readonly<Record<string, string>> = {
+	'E-7F3A': 'El funcionario dice que entregó; revisaremos la foto del punto.',
+	'E-4D58': 'Llamamos al comerciante y confirmó que recibió el kit.',
+	'E-5B77': 'El funcionario entregó Mercado; el comerciante confundió el apoyo.',
+};
