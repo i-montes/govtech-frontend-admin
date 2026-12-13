@@ -24,8 +24,8 @@ beforeEach(async () => {
 });
 
 /** Abre la app en una pantalla y espera a que descargue la jornada y la muestre. */
-async function openAt(hash: string) {
-	window.history.replaceState(null, '', `/app${hash}`);
+async function openAt(path: string) {
+	window.history.replaceState(null, '', path);
 	const view = render(<FuncionarioApp />);
 	await waitFor(() => expect(view.container).not.toBeEmptyDOMElement());
 	return view;
@@ -45,19 +45,19 @@ async function enterCode(user: User, code: string) {
 describe('inicio de sesión del funcionario', () => {
 	test('valida el documento y la fecha antes de pedir el código', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 
 		await user.click(screen.getByRole('button', { name: 'Enviar código' }));
 
 		expect(await screen.findByText('Solo números, entre 3 y 20 dígitos')).toBeInTheDocument();
 		expect(screen.getByText('Elige la fecha de expedición')).toBeInTheDocument();
 		expect(screen.getByLabelText('Fecha de expedición')).toHaveAttribute('type', 'date');
-		expect(window.location.hash).toBe('#F01');
+		expect(window.location.pathname).toBe('/app/ingreso/');
 	});
 
 	test('el pasaporte acepta letras', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 
 		await user.click(screen.getByRole('radio', { name: 'Pasaporte' }));
 		await fillLogin(user, 'AB12345');
@@ -68,17 +68,17 @@ describe('inicio de sesión del funcionario', () => {
 
 	test('con el código 1234 llega a la jornada, y el PIN la desbloquea', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 
 		await fillLogin(user);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 		expect(screen.getByText('Lo enviamos al celular ***4521')).toBeInTheDocument();
 		expect(screen.getByText('Por WhatsApp')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F02');
+		expect(window.location.pathname).toBe('/app/ingreso/codigo/');
 
 		await enterCode(user, '9999');
 		expect(await screen.findByText('Datos incorrectos')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F02b');
+		expect(window.location.pathname).toBe('/app/ingreso/codigo-incorrecto/');
 
 		await enterCode(user, '1234');
 		await screen.findByRole('heading', { name: 'Crea tu PIN' });
@@ -99,7 +99,7 @@ describe('inicio de sesión del funcionario', () => {
 		await user.click(start);
 
 		expect(await screen.findByRole('heading', { name: /Hoy entregas/ })).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F06');
+		expect(window.location.pathname).toBe('/app/jornada/');
 
 		await user.click(screen.getByRole('button', { name: 'Bloquear app' }));
 		await screen.findByRole('heading', { name: 'Ingresa tu PIN' });
@@ -115,7 +115,7 @@ describe('inicio de sesión del funcionario', () => {
 
 	test('al tercer código errado el código muere: vuelve a F01 con aviso y sus datos', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 
@@ -126,7 +126,7 @@ describe('inicio de sesión del funcionario', () => {
 		await enterCode(user, '3333');
 
 		expect(await screen.findByText('El código ya no sirve. Revisa tus datos y pide uno nuevo.')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F01');
+		expect(window.location.pathname).toBe('/app/ingreso/');
 		expect(screen.getByLabelText('Número de documento')).toHaveValue('52880921');
 
 		// Pedir uno nuevo funciona de inmediato: no hay bloqueo por códigos errados.
@@ -136,7 +136,7 @@ describe('inicio de sesión del funcionario', () => {
 
 	test('con más de 5 intentos por minuto hace esperar en F02c', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 
@@ -153,20 +153,20 @@ describe('inicio de sesión del funcionario', () => {
 		await enterCode(user, '4444');
 
 		expect(await screen.findByText('Demasiados intentos')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F02c');
+		expect(window.location.pathname).toBe('/app/ingreso/espera/');
 		expect(screen.getByRole('button', { name: 'Volver al inicio' })).toBeDisabled();
 		expect(screen.getByRole('timer')).toHaveTextContent(/00:5\d|01:00/);
 	});
 
 	test('un celular sin aprobar muestra la espera y permite pedir otro código', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user, demoDocuments.pendingDevice);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 		await enterCode(user, '1234');
 
 		expect(await screen.findByText('Este celular espera aprobación')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F03');
+		expect(window.location.pathname).toBe('/app/ingreso/celular-pendiente/');
 		expect(useFuncionarioStore.getState().authenticated).toBe(false);
 
 		await user.click(screen.getByRole('button', { name: 'Pedir otro código' }));
@@ -175,7 +175,7 @@ describe('inicio de sesión del funcionario', () => {
 
 	test('envía al backend el documento, la fecha y el id del dispositivo', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 		await enterCode(user, '1234');
@@ -197,18 +197,18 @@ describe('inicio de sesión del funcionario', () => {
 	test('sin conexión al pedir el código avisa en F01 y conserva los datos', async () => {
 		server.use(http.post(`${API_URL}/operador/sesion/codigo`, () => HttpResponse.error()));
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user);
 
 		expect(await screen.findByText('No pudimos pedir el código. Revisa la señal e intenta de nuevo.')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F01');
+		expect(window.location.pathname).toBe('/app/ingreso/');
 		expect(screen.getByLabelText('Número de documento')).toHaveValue('52880921');
 		expect(screen.getByRole('button', { name: 'Enviar código' })).toBeEnabled();
 	});
 
 	test('sin conexión al verificar avisa y deja reintentar sin gastar intentos', async () => {
 		const user = userEvent.setup();
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		await fillLogin(user);
 		await screen.findByRole('heading', { name: 'Ingresa el código' });
 
@@ -223,7 +223,7 @@ describe('inicio de sesión del funcionario', () => {
 	});
 
 	test('sin sesión no deja ver pantallas internas', async () => {
-		await openAt('#F01');
+		await openAt('/app/ingreso/');
 		act(() => useFuncionarioStore.getState().navigate('F06'));
 
 		expect(useFuncionarioStore.getState().screen).toBe('F01');
@@ -233,7 +233,7 @@ describe('inicio de sesión del funcionario', () => {
 
 describe('bloqueo automático', () => {
 	test('se bloquea a los 3 minutos sin uso', async () => {
-		await openAt('#F06');
+		await openAt('/app/jornada/');
 		vi.useFakeTimers();
 		try {
 			// El temporizador de inactividad se arma de nuevo al tocar la pantalla; aquí se arma con el reloj falso.
@@ -253,7 +253,7 @@ describe('bloqueo automático', () => {
 	});
 
 	test('se bloquea al salir de la app', async () => {
-		await openAt('#F06');
+		await openAt('/app/jornada/');
 		const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 
 		act(() => {
@@ -267,18 +267,18 @@ describe('bloqueo automático', () => {
 
 describe('semáforo', () => {
 	async function search(user: User, documentNumber: string) {
-		await openAt('#F07');
+		await openAt('/app/buscar/');
 		await user.type(screen.getByLabelText('Número de documento'), documentNumber);
 		await user.click(screen.getByRole('button', { name: 'Consultar' }));
 	}
 
 	test('valida el documento antes de consultar', async () => {
 		const user = userEvent.setup();
-		await openAt('#F07');
+		await openAt('/app/buscar/');
 		await user.click(screen.getByRole('button', { name: 'Consultar' }));
 
 		expect(await screen.findByText('Solo números, entre 3 y 20 dígitos')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F07');
+		expect(window.location.pathname).toBe('/app/buscar/');
 	});
 
 	test('verde muestra los datos enmascarados y lo que ya recibió', async () => {
@@ -286,7 +286,7 @@ describe('semáforo', () => {
 		await search(user, '1012344567');
 
 		expect(await screen.findByText('No tiene apoyos incompatibles')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F08');
+		expect(window.location.pathname).toBe('/app/resultado/verde/');
 		expect(screen.getByText('Cédula ···· 4567')).toBeInTheDocument();
 		expect(screen.getByText('Mar** L***')).toBeInTheDocument();
 		expect(screen.getByText('Kit escolar · Privado')).toBeInTheDocument();
@@ -354,7 +354,7 @@ describe('semáforo', () => {
 
 	test('el mismo número con otro tipo de documento no es la misma persona', async () => {
 		const user = userEvent.setup();
-		await openAt('#F07');
+		await openAt('/app/buscar/');
 		await user.click(screen.getByRole('radio', { name: 'PPT' }));
 		await user.type(screen.getByLabelText('Número de documento'), '1130443310');
 		await user.click(screen.getByRole('button', { name: 'Consultar' }));
@@ -388,7 +388,7 @@ describe('semáforo', () => {
 	});
 
 	test('sin persona consultada, una pantalla de resultado vuelve a buscar', async () => {
-		await openAt('#F06');
+		await openAt('/app/jornada/');
 		act(() => useFuncionarioStore.getState().navigate('F10'));
 
 		expect(await screen.findByRole('button', { name: 'Consultar' })).toBeInTheDocument();
@@ -410,7 +410,7 @@ describe('verificar, registrar y comprobante', () => {
 
 	test('entrega en verde de punta a punta; la misma persona luego sale en rojo', async () => {
 		const user = userEvent.setup();
-		await openAt('#F06');
+		await openAt('/app/jornada/');
 		await searchFromWorkday(user, '1012344567');
 		await user.click(await screen.findByRole('button', { name: 'Continuar' }));
 
@@ -442,7 +442,7 @@ describe('verificar, registrar y comprobante', () => {
 
 	test('tres códigos errados bloquean a ese comerciante 2 horas', async () => {
 		const user = userEvent.setup();
-		await openAt('#F14');
+		await openAt('/app/entrega/verificar/');
 		await user.click(screen.getByRole('checkbox', { name: 'Revisé el documento físico y coincide' }));
 
 		await verifyMerchant(user, '1111');
@@ -463,7 +463,7 @@ describe('verificar, registrar y comprobante', () => {
 
 	test('una entrega en amarillo cuenta para el tope del día', async () => {
 		const user = userEvent.setup();
-		await openAt('#F06');
+		await openAt('/app/jornada/');
 		const before = useFuncionarioStore.getState().yellowUsed;
 		await searchFromWorkday(user, '52880921');
 		await user.click(await screen.findByRole('radio', { name: 'Mostró el comprobante y es otro tipo de apoyo' }));
@@ -479,7 +479,7 @@ describe('verificar, registrar y comprobante', () => {
 	}, 15_000);
 
 	test('no se llega a registrar sin verificar el código', async () => {
-		await openAt('#F14');
+		await openAt('/app/entrega/verificar/');
 		act(() => useFuncionarioStore.getState().navigate('F16'));
 
 		expect(await screen.findByRole('heading', { name: 'Verificar identidad' })).toBeInTheDocument();
@@ -489,7 +489,7 @@ describe('verificar, registrar y comprobante', () => {
 
 describe('reportar un error', () => {
 	async function openReportFromRed(user: User) {
-		await openAt('#F07');
+		await openAt('/app/buscar/');
 		await user.type(screen.getByLabelText('Número de documento'), '1130443310');
 		await user.click(screen.getByRole('button', { name: 'Consultar' }));
 		await user.click(await screen.findByRole('button', { name: 'Reportar un error' }));
@@ -505,7 +505,7 @@ describe('reportar un error', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
 		expect(await screen.findByText('Elige qué pasó')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F11');
+		expect(window.location.pathname).toBe('/app/reportar-error/');
 	});
 
 	test('"Otro motivo" pide la nota; enviado vuelve a la jornada con el aviso, una sola vez', async () => {
@@ -520,7 +520,7 @@ describe('reportar un error', () => {
 		await user.click(screen.getByRole('button', { name: 'Enviar reporte' }));
 
 		expect(await screen.findByText('Reporte enviado. Se abrió un caso para el admin y la veeduría.')).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F06');
+		expect(window.location.pathname).toBe('/app/jornada/');
 
 		await user.click(screen.getByRole('button', { name: /Nueva entrega/ }));
 		await user.click(await screen.findByRole('button', { name: 'Jornada' }));
@@ -541,7 +541,7 @@ describe('reportar un error', () => {
 
 	test('desde el amarillo también se puede reportar', async () => {
 		const user = userEvent.setup();
-		await openAt('#F09');
+		await openAt('/app/resultado/amarillo/');
 		await user.click(screen.getByRole('button', { name: 'Reportar un error en los datos' }));
 
 		expect(await screen.findByText('Ya recibió: Kit de trabajo · Privado · 5 dic')).toBeInTheDocument();
@@ -565,7 +565,7 @@ describe('sin señal, pendientes y fin de jornada', () => {
 
 	test('guarda una entrega sin señal con foto y firma, y queda por enviar', async () => {
 		const user = userEvent.setup();
-		await openAt('#F14');
+		await openAt('/app/entrega/verificar/');
 		await user.click(screen.getByRole('button', { name: 'Sin señal · Entrega sin conexión' }));
 
 		expect(await screen.findByRole('heading', { name: 'Entrega sin señal' })).toBeInTheDocument();
@@ -590,7 +590,7 @@ describe('sin señal, pendientes y fin de jornada', () => {
 
 	test('con el tope de 10 entregas sin señal no deja guardar aunque tenga foto y firma', async () => {
 		const user = userEvent.setup();
-		await openAt('#F15');
+		await openAt('/app/entrega/sin-senal/');
 		await user.upload(screen.getByLabelText('Foto con el apoyo'), new File(['foto'], 'apoyo.jpg', { type: 'image/jpeg' }));
 		sign();
 		expect(screen.getByRole('button', { name: 'Guardar entrega' })).toBeEnabled();
@@ -606,7 +606,7 @@ describe('sin señal, pendientes y fin de jornada', () => {
 
 	test('pendientes: muestra estados y la alerta; con señal se envían', async () => {
 		const user = userEvent.setup();
-		await openAt('#F18');
+		await openAt('/app/pendientes/');
 
 		expect(screen.getByText('3 entregas guardadas en el celular')).toBeInTheDocument();
 		expect(screen.getByText('Sellada')).toBeInTheDocument();
@@ -619,7 +619,7 @@ describe('sin señal, pendientes y fin de jornada', () => {
 	});
 
 	test('sin señal no se puede reintentar, y al volver la señal se envían solas', async () => {
-		await openAt('#F18');
+		await openAt('/app/pendientes/');
 		setOnline(false);
 
 		expect(screen.getByRole('button', { name: 'Reintentar envío' })).toBeDisabled();
@@ -631,7 +631,7 @@ describe('sin señal, pendientes y fin de jornada', () => {
 	});
 
 	test('sin señal y con pendientes, la jornada no se puede terminar', async () => {
-		await openAt('#F19');
+		await openAt('/app/terminar-jornada/');
 		setOnline(false);
 
 		expect(screen.getByText('Tienes 3 entregas por enviar')).toBeInTheDocument();
@@ -641,13 +641,13 @@ describe('sin señal, pendientes y fin de jornada', () => {
 
 	test('terminar envía lo pendiente, cierra la sesión y al día siguiente se entra de nuevo', async () => {
 		const user = userEvent.setup();
-		await openAt('#F19');
+		await openAt('/app/terminar-jornada/');
 		const { getSession } = await import('../auth');
 
 		await user.click(screen.getByRole('button', { name: 'Enviar y terminar' }));
 
 		expect(await screen.findByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
-		expect(window.location.hash).toBe('#F01');
+		expect(window.location.pathname).toBe('/app/ingreso/');
 		expect(useFuncionarioStore.getState()).toMatchObject({ authenticated: false, pending: [], pin: null, sessionStarted: false });
 		expect(getSession()).toBeNull();
 		// El backend revoca el token de la sesión.
@@ -664,4 +664,35 @@ describe('sin señal, pendientes y fin de jornada', () => {
 		await user.click(start);
 		expect(await screen.findByRole('heading', { name: /Hoy entregas/ })).toBeInTheDocument();
 	}, 15_000);
+});
+
+describe('rutas legibles', () => {
+	test('/app/ abre el ingreso y la dirección muestra su ruta', async () => {
+		await openAt('/app/');
+
+		expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+		expect(window.location.pathname).toBe('/app/ingreso/');
+	});
+
+	test('una ruta que no existe abre el ingreso', async () => {
+		await openAt('/app/F06/');
+
+		expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument();
+		expect(window.location.pathname).toBe('/app/ingreso/');
+	});
+
+	test('atrás del navegador vuelve a la pantalla anterior con su ruta', async () => {
+		const user = userEvent.setup();
+		await openAt('/app/buscar/');
+		await user.type(screen.getByLabelText('Número de documento'), '1012344567');
+		await user.click(screen.getByRole('button', { name: 'Consultar' }));
+		expect(await screen.findByText('No tiene apoyos incompatibles')).toBeInTheDocument();
+		expect(window.location.pathname).toBe('/app/resultado/verde/');
+
+		act(() => window.history.back());
+
+		expect(await screen.findByRole('button', { name: 'Consultar' })).toBeInTheDocument();
+		expect(window.location.pathname).toBe('/app/buscar/');
+		expect(useFuncionarioStore.getState().screen).toBe('F07');
+	});
 });

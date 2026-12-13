@@ -8,7 +8,7 @@ import type { ScreenId } from './screens';
 import { MERCHANT_LOCK_SECONDS, useFuncionarioStore, type FuncionarioState, type Lookup, type PendingDelivery } from './store';
 
 /*
- * Solo demo: entrar por `/app#F09` deja la app en el estado de esa pantalla,
+ * Solo demo: entrar por `/app/resultado/amarillo/` deja la app en el estado de esa pantalla,
  * para presentarla o compararla con su PNG sin recorrer el flujo entero.
  */
 
