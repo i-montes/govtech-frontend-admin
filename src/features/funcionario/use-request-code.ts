@@ -10,13 +10,22 @@ export function useRequestCode() {
 	const codeSent = useFuncionarioStore((s) => s.codeSent);
 	const rateLimit = useFuncionarioStore((s) => s.rateLimit);
 	const navigate = useFuncionarioStore((s) => s.navigate);
+	const codeRequestFailed = useFuncionarioStore((s) => s.codeRequestFailed);
 
 	return async function requestCode(input: LoginInput, options?: { replace?: boolean }) {
 		if (useFuncionarioStore.getState().rateLimitedUntil > Date.now()) {
 			navigate('F02c', options);
 			return;
 		}
-		const result = await officerAuth.requestCode(input);
+		let result: Awaited<ReturnType<typeof officerAuth.requestCode>>;
+		try {
+			result = await officerAuth.requestCode(input);
+		} catch {
+			// Sin conexión o error del servidor: F01 lo avisa y conserva los datos para reintentar.
+			codeRequestFailed(input);
+			navigate('F01', options);
+			return;
+		}
 		if (result.status === 'rate-limited') {
 			rateLimit(result.retryAfterSeconds);
 			navigate('F02c', options);

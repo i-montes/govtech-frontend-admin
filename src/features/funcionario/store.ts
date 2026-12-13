@@ -65,8 +65,8 @@ export interface FuncionarioState {
 	attemptsLeft: number;
 	/** `limite_sesion`: hasta cuándo esperar antes de pedir o verificar otro código (F02c). */
 	rateLimitedUntil: number;
-	/** Aviso en F01 cuando el código murió tras 3 intentos. */
-	loginNotice: 'code-dead' | null;
+	/** Aviso en F01: el código murió tras 3 intentos, o no hubo conexión al pedirlo. */
+	loginNotice: 'code-dead' | 'network' | null;
 	/** Hay sesión del servidor (token `vso_` en memoria, ver auth.ts). */
 	authenticated: boolean;
 
@@ -98,6 +98,8 @@ export interface FuncionarioState {
 	/** Devuelve 'dead' si ya no quedan intentos: hay que volver a F01. */
 	codeRejected: (attemptsLeft: number) => 'retry' | 'dead';
 	rateLimit: (retryAfterSeconds: number) => void;
+	/** No se pudo pedir el código (sin conexión o error del servidor). */
+	codeRequestFailed: (input: LoginInput) => void;
 	signedIn: () => void;
 
 	setPin: (pin: string) => void;
@@ -187,6 +189,7 @@ export const useFuncionarioStore = create<FuncionarioState>()((set, get) => ({
 		return 'retry';
 	},
 	rateLimit: (retryAfterSeconds) => set({ rateLimitedUntil: secondsFromNow(retryAfterSeconds) }),
+	codeRequestFailed: (input) => set({ login: input, loginNotice: 'network' }),
 	signedIn: () => set({ authenticated: true, codeRequest: null, attemptsLeft: MAX_ATTEMPTS, loginNotice: null }),
 
 	setPin: (pin) => set({ pin, pinAttempts: 0 }),

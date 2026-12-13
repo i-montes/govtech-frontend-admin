@@ -34,7 +34,8 @@ export function EndWorkdayScreen() {
 				return;
 			}
 		}
-		await officerAuth.closeSession();
+		// Sin conexión al cerrar, la sesión vence sola a las 23:59; la jornada local se cierra igual.
+		await officerAuth.closeSession().catch(() => undefined);
 		endWorkday();
 		clearWorkday();
 	}

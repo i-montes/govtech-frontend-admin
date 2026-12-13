@@ -42,6 +42,9 @@ export function LoginScreen() {
 				</p>
 			</HeroCard>
 
+			{notice === 'network' && (
+				<Callout variant="info">No pudimos pedir el código. Revisa la señal e intenta de nuevo.</Callout>
+			)}
 			{notice === 'code-dead' && (
 				<Callout variant="info">El código ya no sirve. Revisa tus datos y pide uno nuevo.</Callout>
 			)}
