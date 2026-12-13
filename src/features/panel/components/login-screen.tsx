@@ -165,7 +165,7 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 						3 intentos y bloqueo temporal. Cada ingreso queda en la bitácora.
 					</p>
 				</div>
-				<Button variant="ghost" block href={screenPath('F01')} className="max-w-105">
+				<Button variant="ghost" block href={screenPath('F01')} className="max-w-105 border-0 hover:bg-transparent hover:underline hover:underline-offset-4">
 					Iniciar sesión como funcionario
 				</Button>
 			</main>
