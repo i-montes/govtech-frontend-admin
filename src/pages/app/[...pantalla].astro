@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+import { FuncionarioApp } from '@/features/funcionario/components/funcionario-app';
+import { screenSlugs } from '@/features/funcionario/screens';
+
+// Cada pantalla tiene su propia ruta para que se pueda abrir o recargar directo. `/app/` abre el ingreso.
+export function getStaticPaths() {
+	return [undefined, ...Object.values(screenSlugs)].map((pantalla) => ({ params: { pantalla } }));
+}
+---
+
+<BaseLayout title="App del funcionario">
+	<FuncionarioApp client:only="react" />
+</BaseLayout>

@@ -91,7 +91,7 @@ export interface FuncionarioState {
 
 	/** `replace`: no deja la pantalla actual en el historial (errores, pasos que no se repiten). */
 	navigate: (screen: ScreenId, options?: { replace?: boolean }) => void;
-	/** Llamado por el router cuando cambia el hash (atrás/adelante del navegador). */
+	/** Llamado por el router cuando cambia la ruta (atrás/adelante del navegador). */
 	syncFromHistory: (screen: ScreenId, depth: number) => void;
 
 	codeSent: (input: LoginInput, request: CodeRequest) => void;
@@ -116,7 +116,7 @@ export interface FuncionarioState {
 	merchantVerified: (entryKey: string) => void;
 	registerDelivery: (delivery: DeliveryInput) => void;
 
-	/** Rellena el estado para entrar por enlace directo (`/app#F09`). Solo demo. */
+	/** Rellena el estado para entrar por enlace directo (`/app/resultado/amarillo/`). Solo demo. */
 	/** Quita de la cola las entregas que el servidor ya recibió. */
 	pendingSent: (receipts: ReadonlyArray<string>) => void;
 	/** Cierra la sesión y borra todo el estado de la jornada. */

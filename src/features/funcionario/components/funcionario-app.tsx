@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from 'react';
 
 import { seedScreen } from '../demo';
-import { isScreenId, lookupScreens, publicScreens, type ScreenId } from '../screens';
+import { lookupScreens, publicScreens, screenFromPath, screenPath, type ScreenId } from '../screens';
 import { useFuncionarioStore } from '../store';
 import { useAutoLock } from '../use-auto-lock';
 import { useAutoSendPending } from '../use-send-pending';
@@ -57,9 +57,8 @@ const screens: Partial<Record<ScreenId, ComponentType>> = {
 	F19: EndWorkdayScreen,
 };
 
-function screenFromHash(): ScreenId | null {
-	const id = window.location.hash.slice(1);
-	return isScreenId(id) ? id : null;
+function screenFromLocation(): ScreenId | null {
+	return screenFromPath(window.location.pathname);
 }
 
 function depthFromHistory(): number {
@@ -69,7 +68,7 @@ function depthFromHistory(): number {
 
 /**
  * App del funcionario: una sola isla con la pantalla actual en el store.
- * El hash (`#F06`) refleja la pantalla para que funcionen atrás/adelante y los
+ * La ruta (`/app/jornada/`) refleja la pantalla para que funcionen atrás/adelante y los
  * enlaces directos de la demo.
  */
 export function FuncionarioApp() {
@@ -85,10 +84,10 @@ export function FuncionarioApp() {
 	useAutoLock();
 	useAutoSendPending();
 
-	// Arranque: descarga la jornada (en memoria) y el hash decide la pantalla inicial y su estado de demo.
+	// Arranque: descarga la jornada (en memoria) y la ruta decide la pantalla inicial y su estado de demo.
 	useEffect(() => {
 		let active = true;
-		void seedScreen(screenFromHash() ?? 'F01').then(() => {
+		void seedScreen(screenFromLocation() ?? 'F01').then(() => {
 			if (active) setReady(true);
 		});
 		return () => {
@@ -99,16 +98,16 @@ export function FuncionarioApp() {
 	// Store → historial del navegador.
 	useEffect(() => {
 		if (!ready) return;
-		const url = `#${screen}`;
-		if (navMode === 'push' && window.location.hash !== url) window.history.pushState({ depth }, '', url);
+		const url = screenPath(screen);
+		if (navMode === 'push' && window.location.pathname !== url) window.history.pushState({ depth }, '', url);
 		else window.history.replaceState({ depth }, '', url);
 		window.scrollTo(0, 0);
 	}, [ready, screen, depth, navMode]);
 
-	// Historial del navegador → store (atrás/adelante o hash escrito a mano).
+	// Historial del navegador → store (atrás/adelante).
 	useEffect(() => {
 		const onPopState = () => {
-			const next = screenFromHash();
+			const next = screenFromLocation();
 			if (next) syncFromHistory(next, depthFromHistory());
 		};
 		window.addEventListener('popstate', onPopState);

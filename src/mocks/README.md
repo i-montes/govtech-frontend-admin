@@ -42,4 +42,4 @@ Código que dicta el comerciante (F14): `2580`. Tres fallos lo bloquean 2 horas 
 
 ## Enlaces directos
 
-`/app#F06`, `/app#F09b`, etc. abren esa pantalla con el estado de la demo, para presentarla o compararla con su PNG en `design-handoff/design/png/`.
+`/app/jornada/`, `/app/resultado/amarillo-motivo/`, etc. (ver `screenSlugs` en `src/features/funcionario/screens.ts`) abren esa pantalla con el estado de la demo, para presentarla o compararla con su PNG en `design-handoff/design/png/`.
