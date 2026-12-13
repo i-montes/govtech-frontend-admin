@@ -94,11 +94,11 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 	});
 
 	return (
-		<div className="flex min-h-dvh gap-6 bg-bg p-6">
-			<section className="relative isolate flex flex-1 flex-col justify-between overflow-hidden rounded-xl bg-linear-125 from-hero-start from-10% to-hero-end p-12 text-surface shadow-float">
+		<div className="flex min-h-dvh flex-col gap-4 bg-bg p-4 lg:flex-row lg:gap-6 lg:p-6">
+			<section className="relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-xl bg-linear-125 from-hero-start from-10% to-hero-end p-6 text-surface shadow-float lg:flex-1 lg:p-12">
 				<img src="/brand/veridia-logo-blanco.webp" alt="Verídia" className="h-10 w-auto self-start" />
 				<div className="flex max-w-130 flex-col gap-4">
-					<h1 className="text-hero font-semibold">
+					<h1 className="text-title font-semibold lg:text-hero">
 						Las entidades dicen qué entregaron.
 						<br />
 						<span className="text-on-hero-accent">Los comerciantes confirman qué recibieron.</span>
@@ -111,9 +111,9 @@ export function LoginScreen({ auth = panelAuth }: LoginScreenProps) {
 				/>
 			</section>
 
-			<main className="flex w-130 shrink-0 items-center justify-center">
-				<div className="flex w-105 flex-col gap-5 rounded-xl bg-surface p-10 shadow-soft">
-					<h2 className="text-display">Ingresa a tu panel</h2>
+			<main className="flex w-full shrink-0 items-center justify-center lg:w-130">
+				<div className="flex w-full max-w-105 flex-col gap-5 rounded-xl bg-surface p-6 shadow-soft lg:p-10">
+					<h2 className="text-title lg:text-display">Ingresa a tu panel</h2>
 					<p className="text-label font-normal text-text-muted">
 						Las cuentas las crea el operador de Verídia; no hay registro abierto.
 					</p>

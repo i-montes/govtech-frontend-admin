@@ -70,7 +70,7 @@ function PersonalData({ code }: { code: string }) {
 	}
 
 	return (
-		<div className="flex items-center justify-between gap-6 rounded-lg border-[1.5px] border-dashed border-border-strong px-4 py-3">
+		<div className="flex flex-col items-start gap-3 rounded-lg border-[1.5px] border-dashed border-border-strong px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
 			<p className="text-help text-text-muted">
 				Los datos personales están ocultos. Si el caso lo exige, pide verlos con un motivo: queda en la bitácora.
 			</p>
@@ -107,7 +107,7 @@ export function CaseScreen() {
 	return (
 		<>
 			<PageHeader back={back} title={`${deliveryCase.code} · ${deliveryCase.title}`} description={deliveryCase.context} />
-			<div className="flex items-start gap-8">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 				<div className="flex min-w-0 flex-1 flex-col gap-5">
 					<h2 className="text-heading">Línea de tiempo</h2>
 					<Timeline events={timeline} />
@@ -126,7 +126,7 @@ export function CaseScreen() {
 
 				<section
 					aria-labelledby="decision-veeduria"
-					className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+					className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 				>
 					<h2 id="decision-veeduria" className="text-status-title">
 						Decisión de la veeduría

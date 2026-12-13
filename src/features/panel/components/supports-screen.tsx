@@ -47,7 +47,7 @@ export function SupportsScreen() {
 					},
 				]}
 			/>
-			<div className="flex items-center justify-between gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-4">
 				<h2 className="text-heading">
 					Puntos de entrega{' '}
 					<span className="text-label font-normal text-text-muted">· solo para apoyos en especie</span>

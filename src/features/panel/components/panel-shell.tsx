@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CreditCard, Inbox, List, LogOut, ShieldCheck, TriangleAlert, Upload, User } from 'lucide-react';
 
-import { DesktopShell, Sidebar, type SidebarItem } from '@/components/veridia/desktop-shell';
+import { DesktopShell, PanelTopBar, Sidebar, type SidebarItem } from '@/components/veridia/desktop-shell';
+import { breakpoints, useMediaQuery } from '@/hooks/use-media-query';
 import { ApiError } from '@/lib/api/client';
 import { currentPath, navigateTo, replaceWith } from '@/lib/navigation';
 import { panelAuth, type PanelAuth, type PanelRole, type PanelUser } from '../auth';
@@ -41,6 +42,7 @@ interface PanelShellProps {
  */
 export function PanelShell({ role, current, children, auth = panelAuth }: PanelShellProps) {
 	const [state, setState] = useState<State>({ status: 'checking' });
+	const wide = useMediaQuery(breakpoints.lg);
 
 	useEffect(() => {
 		let active = true;
@@ -96,26 +98,24 @@ export function PanelShell({ role, current, children, auth = panelAuth }: PanelS
 		navigateTo(PANEL_LOGIN);
 	}
 
+	const nav = {
+		org: orgName(state.user),
+		items: menus[state.user.role],
+		current,
+		footer: (
+			<button
+				type="button"
+				onClick={() => signOut(state.token)}
+				className="flex h-11 w-full items-center gap-3 rounded-pill px-3 text-label font-normal text-text-muted hover:bg-tint hover:text-text [&_svg]:size-5"
+			>
+				<LogOut aria-hidden />
+				Cerrar sesión
+			</button>
+		),
+	};
+
 	return (
-		<DesktopShell
-			sidebar={
-				<Sidebar
-					org={orgName(state.user)}
-					items={menus[state.user.role]}
-					current={current}
-					footer={
-						<button
-							type="button"
-							onClick={() => signOut(state.token)}
-							className="flex h-11 w-full items-center gap-3 rounded-pill px-3 text-label font-normal text-text-muted hover:bg-tint hover:text-text [&_svg]:size-5"
-						>
-							<LogOut aria-hidden />
-							Cerrar sesión
-						</button>
-					}
-				/>
-			}
-		>
+		<DesktopShell sidebar={wide ? <Sidebar {...nav} /> : <PanelTopBar {...nav} />}>
 			{children}
 		</DesktopShell>
 	);

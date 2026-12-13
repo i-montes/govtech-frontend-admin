@@ -80,7 +80,7 @@ export function CompatibilityScreen() {
 				title="Tabla de compatibilidad"
 				description="Qué apoyos puede acumular una misma persona. El semáforo la consulta en cada búsqueda, también sin señal."
 			/>
-			<div className="flex items-start gap-8">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 				<div className="flex min-w-0 flex-1 flex-col gap-4">
 					<p className="text-label font-normal text-text-muted">
 						<span className="font-semibold text-text">Versión {version}</span>
@@ -106,7 +106,7 @@ export function CompatibilityScreen() {
 
 				<section
 					aria-labelledby="proponer-cambio"
-					className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+					className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 				>
 					<h2 id="proponer-cambio" className="text-status-title">
 						Proponer cambio

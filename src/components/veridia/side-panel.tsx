@@ -16,7 +16,7 @@ interface SidePanelProps {
  */
 export function SidePanel({ label, children, className }: SidePanelProps) {
 	return (
-		<aside aria-label={label} className={cn('flex w-panel shrink-0 flex-col gap-4', className)}>
+		<aside aria-label={label} className={cn('flex w-full shrink-0 flex-col gap-4 lg:w-panel', className)}>
 			{children}
 		</aside>
 	);

@@ -69,8 +69,8 @@ export function PointFormScreen() {
 				title="Agregar punto de entrega"
 				description="Dónde entrega tu entidad. Los funcionarios lo eligen al iniciar su jornada."
 			/>
-			<div className="flex items-start gap-10">
-				<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex w-130 shrink-0 flex-col gap-5">
+			<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+				<form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex w-full shrink-0 flex-col gap-5 lg:w-130">
 					<TextField label="Nombre del punto" placeholder="Ej. Punto Siloé" error={errors.name?.message} {...form.register('name')} />
 					<TextField
 						label="Dirección o referencia"
@@ -114,17 +114,17 @@ export function PointFormScreen() {
 						/>
 						{errors.officerIds && <p className="text-help text-stop">{errors.officerIds.message}</p>}
 					</fieldset>
-					<div className="flex gap-3 pt-2">
-						<Button type="submit" variant="primary" className="w-52">
+					<div className="flex flex-col gap-3 pt-2 sm:flex-row">
+						<Button type="submit" variant="primary" className="w-full sm:w-52">
 							Guardar
 						</Button>
-						<Button variant="ghost" href={SUPPORTS_PATH} className="w-56">
+						<Button variant="ghost" href={SUPPORTS_PATH} className="w-full sm:w-56">
 							Cancelar
 						</Button>
 					</div>
 				</form>
 				<div className="flex min-w-0 flex-1 flex-col gap-4">
-					<div className="flex h-103 items-center justify-center rounded-lg border-[1.5px] border-dashed border-border-strong text-label font-normal text-text-muted">
+					<div className="flex h-48 items-center justify-center rounded-lg lg:h-103 border-[1.5px] border-dashed border-border-strong text-label font-normal text-text-muted">
 						Mapa: ubica el punto
 					</div>
 					<Callout variant="info">

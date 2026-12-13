@@ -207,7 +207,7 @@ export function OfficersScreen() {
 	}
 
 	return (
-		<div className="flex items-start gap-8">
+		<div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
 			<div className="flex min-w-0 flex-1 flex-col gap-5">
 				<PageHeader
 					title="Funcionarios"
@@ -234,7 +234,7 @@ export function OfficersScreen() {
 
 			<section
 				aria-labelledby="panel-funcionario"
-				className="flex w-panel shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft"
+				className="flex w-full shrink-0 flex-col gap-4 rounded-xl bg-surface p-6 shadow-soft lg:w-panel"
 			>
 				<h2 id="panel-funcionario" className="text-status-title">
 					{changing ? `Cambiar celular de ${changing.name}` : 'Crear funcionario'}
